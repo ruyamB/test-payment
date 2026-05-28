@@ -1,0 +1,407 @@
+@import url('https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;500;600;700;800&display=swap');
+
+:root {
+  --font-outfit: 'Outfit', sans-serif;
+  
+  /* Shared static configurations */
+  --color-success: #10ac84;
+  --color-danger: #ee5253;
+  --color-primary: #5f27cd;
+  --color-primary-light: #c8d6e5;
+  
+  --transition-smooth: all 0.3s cubic-bezier(0.25, 0.8, 0.25, 1);
+  --transition-bounce: all 0.4s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+}
+
+/* Explicit Neumorphic Light Theme Variables */
+.light-theme {
+  --bg-color: #edf3fa;
+  --text-primary: #1e272c;
+  --text-secondary: #576574;
+  --text-muted: #8395a7;
+  
+  --nm-shadow-outset: 10px 10px 20px #cbd4e1, -10px -10px 20px #ffffff;
+  --nm-shadow-outset-sm: 5px 5px 10px #cbd4e1, -5px -5px 10px #ffffff;
+  --nm-shadow-outset-lg: 15px 15px 30px #c0cbdb, -15px -15px 30px #ffffff;
+  --nm-shadow-inset: inset 6px 6px 12px #cbd4e1, inset -6px -6px 12px #ffffff;
+  --nm-shadow-inset-sm: inset 3px 3px 6px #cbd4e1, inset -3px -3px 6px #ffffff;
+  
+  --color-food: #ff6b6b;
+  --color-utilities: #00d2d3;
+  --color-shopping: #9b5de5;
+  --color-transport: #0081a7;
+  --color-entertainment: #f15bb5;
+  --color-health: #10ac84;
+  --color-others: #b2bec3;
+}
+
+/* Explicit Neumorphic Dark Theme Variables (Soft Glowing Tactile Shadows) */
+.dark-theme {
+  --bg-color: #1a1e26;
+  --text-primary: #f5f6fa;
+  --text-secondary: #c8d6e5;
+  --text-muted: #8395a7;
+  
+  --nm-shadow-outset: 9px 9px 18px #0d0f13, -9px -9px 18px #252b36;
+  --nm-shadow-outset-sm: 5px 5px 10px #0d0f13, -5px -5px 10px #252b36;
+  --nm-shadow-outset-lg: 15px 15px 30px #090a0d, -15px -15px 30px #242c3b;
+  --nm-shadow-inset: inset 6px 6px 12px #0d0f13, inset -6px -6px 12px #252b36;
+  --nm-shadow-inset-sm: inset 3px 3px 6px #0d0f13, inset -3px -3px 6px #252b36;
+  
+  --color-food: #ff6b6b;
+  --color-utilities: #00d2d3;
+  --color-shopping: #a29bfe;
+  --color-transport: #54a0ff;
+  --color-entertainment: #f15bb5;
+  --color-health: #1dd1a1;
+  --color-others: #2f3542;
+}
+
+* {
+  box-sizing: border-box;
+  margin: 0;
+  padding: 0;
+  -webkit-tap-highlight-color: transparent;
+  font-family: var(--font-outfit);
+}
+
+html, body {
+  width: 100%;
+  height: 100%;
+  background-color: var(--bg-color);
+  color: var(--text-primary);
+  overflow-x: hidden;
+  transition: background-color 0.4s ease, color 0.4s ease;
+}
+
+/* Custom Scrollbars */
+::-webkit-scrollbar {
+  width: 6px;
+}
+::-webkit-scrollbar-track {
+  background: var(--bg-color);
+  border-radius: 10px;
+}
+::-webkit-scrollbar-thumb {
+  background: var(--text-muted);
+  border-radius: 10px;
+}
+
+/* Centralized Mobile Mockup Frame on Desktop */
+.app-container {
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  width: 100vw;
+  height: 100vh;
+  background-color: #cbd5e0;
+  overflow: hidden;
+  transition: background-color 0.4s ease;
+}
+
+.dark-theme.app-container {
+  background-color: #0f1116;
+}
+
+.dashboard-panel {
+  width: 100%;
+  max-width: 420px; /* Sleek Mobile Width */
+  height: 880px; /* Long Phone Format */
+  background-color: var(--bg-color);
+  border-radius: 44px;
+  box-shadow: 25px 25px 50px rgba(0,0,0,0.15), -15px -15px 30px rgba(255,255,255,0.7);
+  padding: 30px 20px;
+  display: flex;
+  flex-direction: column;
+  position: relative;
+  border: 12px solid #1a202c; /* Mock solid phone bezel */
+  overflow: hidden;
+  transition: background-color 0.4s ease, border-color 0.4s ease;
+}
+
+.dark-theme .dashboard-panel {
+  box-shadow: 25px 25px 50px rgba(0,0,0,0.4), -15px -15px 30px rgba(255,255,255,0.03);
+  border-color: #090a0d;
+}
+
+/* Fullscreen fluid layout for actual mobile phone viewports */
+@media (max-width: 480px) {
+  .app-container {
+    background-color: var(--bg-color);
+    padding: 0 !important;
+  }
+  .dashboard-panel {
+    max-width: 100vw !important;
+    height: 100vh !important;
+    border-radius: 0 !important;
+    border: none !important;
+    box-shadow: none !important;
+    padding: 24px 16px !important;
+  }
+}
+
+/* Neumorphic UI Shadows Classes */
+.nm-outset {
+  background-color: var(--bg-color);
+  box-shadow: var(--nm-shadow-outset);
+  border-radius: 20px;
+  border: 1px solid rgba(255,255,255,0.4);
+  transition: var(--transition-bounce), background-color 0.4s ease, box-shadow 0.4s ease;
+}
+
+.nm-outset-sm {
+  background-color: var(--bg-color);
+  box-shadow: var(--nm-shadow-outset-sm);
+  border-radius: 14px;
+  border: 1px solid rgba(255,255,255,0.4);
+  transition: background-color 0.4s ease, box-shadow 0.4s ease;
+}
+
+.nm-outset-lg {
+  background-color: var(--bg-color);
+  box-shadow: var(--nm-shadow-outset-lg);
+  border-radius: 28px;
+  border: 1px solid rgba(255,255,255,0.4);
+  transition: background-color 0.4s ease, box-shadow 0.4s ease;
+}
+
+.nm-inset {
+  background-color: var(--bg-color);
+  box-shadow: var(--nm-shadow-inset);
+  border-radius: 20px;
+  border: none;
+  transition: background-color 0.4s ease, box-shadow 0.4s ease;
+}
+
+.nm-inset-sm {
+  background-color: var(--bg-color);
+  box-shadow: var(--nm-shadow-inset-sm);
+  border-radius: 14px;
+  border: none;
+  transition: background-color 0.4s ease, box-shadow 0.4s ease;
+}
+
+/* Actionable Neumorphic Interactive States */
+.nm-button {
+  background-color: var(--bg-color);
+  box-shadow: var(--nm-shadow-outset-sm);
+  border-radius: 14px;
+  border: 1px solid rgba(255,255,255,0.4);
+  cursor: pointer;
+  display: inline-flex;
+  justify-content: center;
+  align-items: center;
+  font-weight: 600;
+  color: var(--text-primary);
+  transition: var(--transition-bounce), background-color 0.4s ease, box-shadow 0.4s ease;
+  user-select: none;
+  outline: none;
+}
+
+.nm-button:hover {
+  transform: translateY(-2px);
+  box-shadow: var(--nm-shadow-outset);
+}
+
+.nm-button:active {
+  transform: translateY(1px);
+  box-shadow: var(--nm-shadow-inset-sm);
+}
+
+.nm-input {
+  background-color: var(--bg-color);
+  box-shadow: var(--nm-shadow-inset-sm);
+  border-radius: 14px;
+  border: none;
+  padding: 14px 18px;
+  color: var(--text-primary);
+  font-weight: 500;
+  outline: none;
+  font-size: 1rem;
+  transition: var(--transition-smooth), background-color 0.4s ease, box-shadow 0.4s ease;
+}
+
+.nm-input:focus {
+  box-shadow: var(--nm-shadow-inset);
+}
+
+/* Standard dynamic animations */
+@keyframes fadeInUp {
+  from { opacity: 0; transform: translateY(15px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+
+@keyframes fadeIn {
+  from { opacity: 0; }
+  to { opacity: 1; }
+}
+
+@keyframes scaleUp {
+  from { opacity: 0; transform: scale(0.96); }
+  to { opacity: 1; transform: scale(1); }
+}
+
+.animate-fade-in-up {
+  animation: fadeInUp 0.4s cubic-bezier(0.23, 1, 0.32, 1) forwards;
+}
+
+.animate-fade-in {
+  animation: fadeIn 0.3s ease forwards;
+}
+
+.animate-scale-up {
+  animation: scaleUp 0.3s cubic-bezier(0.175, 0.885, 0.32, 1.1) forwards;
+}
+
+/* ==========================================================================
+   HOMESCREEN SPLASH ANIMATIONS & TIMING
+   ========================================================================== */
+
+@keyframes logoPulse {
+  0% { transform: scale(1); }
+  50% { transform: scale(1.05); }
+  100% { transform: scale(1); }
+}
+
+@keyframes charSlideIn {
+  0% {
+    opacity: 0;
+    transform: translateY(32px) scale(0.7);
+    filter: blur(4px);
+  }
+  70% {
+    transform: translateY(-4px) scale(1.1);
+  }
+  100% {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+    filter: blur(0);
+  }
+}
+
+@keyframes loadingProgress {
+  from { width: 0%; }
+  to { width: 100%; }
+}
+
+.welcome-logo-card {
+  animation: logoPulse 2.2s ease-in-out infinite;
+}
+
+.welcome-char {
+  display: inline-block;
+  opacity: 0;
+  animation: charSlideIn 0.65s cubic-bezier(0.175, 0.885, 0.32, 1.25) forwards;
+}
+
+.char-1 { animation-delay: 0.15s; }
+.char-2 { animation-delay: 0.3s; }
+.char-3 { animation-delay: 0.45s; }
+.char-4 { animation-delay: 0.6s; }
+.char-5 { animation-delay: 0.75s; }
+
+.welcome-progress-bar {
+  height: 100%;
+  background: linear-gradient(90deg, var(--color-primary), #a29bfe);
+  border-radius: 8px;
+  animation: loadingProgress 2.1s cubic-bezier(0.4, 0, 0.2, 1) forwards;
+}
+
+/* ==========================================================================
+   ADVANCED PDF PRINT & EXPORT STATEMENT STYLES
+   ========================================================================== */
+
+#print-area {
+  display: none;
+}
+
+@media print {
+  /* Hide all interactive screen elements completely */
+  html, body {
+    background: #ffffff !important;
+    color: #000000 !important;
+    height: auto !important;
+    overflow: visible !important;
+  }
+
+  /* Strip Neumorphic styling wrappers for clean paper prints */
+  .app-container {
+    background: transparent !important;
+    padding: 0 !important;
+    margin: 0 !important;
+    width: 100% !important;
+    height: auto !important;
+    display: block !important;
+    overflow: visible !important;
+  }
+
+  .dashboard-panel {
+    box-shadow: none !important;
+    border: none !important;
+    padding: 0 !important;
+    margin: 0 !important;
+    width: 100% !important;
+    height: auto !important;
+    background: transparent !important;
+    display: block !important;
+    overflow: visible !important;
+  }
+
+  /* Hide the absolute theme switcher toggle on print */
+  .dashboard-panel > button {
+    display: none !important;
+  }
+
+  /* Hide active screen panels except print-area */
+  .animate-fade-in > div:not(#print-area) {
+    display: none !important;
+  }
+
+  /* Reveal only the high-fidelity invoice statement page */
+  #print-area {
+    display: block !important;
+    visibility: visible !important;
+    width: 100% !important;
+    position: absolute;
+    left: 0;
+    top: 0;
+    padding: 30px;
+    background: #ffffff !important;
+    color: #1a1e26 !important;
+  }
+
+  #print-area * {
+    visibility: visible !important;
+  }
+
+  /* Optimize table layouts for printing */
+  table {
+    width: 100% !important;
+    border-collapse: collapse !important;
+    margin-top: 20px !important;
+  }
+
+  th {
+    border-bottom: 2px solid #2d3748 !important;
+    padding: 10px !important;
+    text-align: left !important;
+    font-weight: 700 !important;
+  }
+
+  td {
+    border-bottom: 1px solid #e2e8f0 !important;
+    padding: 10px !important;
+    text-align: left !important;
+  }
+
+  tr {
+    page-break-inside: avoid !important;
+  }
+
+  /* Print Header specific decoration */
+  .print-header {
+    border-bottom: 3px double #2d3748 !important;
+    padding-bottom: 15px !important;
+    margin-bottom: 30px !important;
+  }
+}

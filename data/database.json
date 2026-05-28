@@ -1,0 +1,62 @@
+{
+  "users": [
+    {
+      "id": "249b1bfd-e822-4b96-ba4d-0fce5f8be990",
+      "username": "chakrabortyarijit2005@gmail.com",
+      "passwordHash": "03ac674216f3e15c761ee1a5e255f067953623c8b388b4459e13f978d7c846f4",
+      "createdAt": "2026-05-28T18:50:57.970Z"
+    }
+  ],
+  "months": [
+    {
+      "id": "4016c7bb-ad23-49bc-9cb4-2a774b0c2e8e",
+      "userId": "249b1bfd-e822-4b96-ba4d-0fce5f8be990",
+      "name": "MAY 26",
+      "createdAt": "2026-05-28T18:50:57.972Z"
+    },
+    {
+      "id": "2dd5bd6d-96f2-4346-b5c0-4f805724f318",
+      "userId": "249b1bfd-e822-4b96-ba4d-0fce5f8be990",
+      "name": "APR 26",
+      "createdAt": "2026-05-28T18:50:57.974Z"
+    },
+    {
+      "id": "b752c470-380c-4c4e-bf80-d30b48e8b98f",
+      "userId": "249b1bfd-e822-4b96-ba4d-0fce5f8be990",
+      "name": "MAY",
+      "createdAt": "2026-05-28T18:51:16.370Z"
+    }
+  ],
+  "expenses": [
+    {
+      "id": "943a5015-6844-41a2-84ce-088f4286ad67",
+      "userId": "249b1bfd-e822-4b96-ba4d-0fce5f8be990",
+      "monthId": "4016c7bb-ad23-49bc-9cb4-2a774b0c2e8e",
+      "amount": 300,
+      "category": "Shopping",
+      "description": "Shoes",
+      "date": "2026-05-28T18:58:36.547Z",
+      "createdAt": "2026-05-28T18:58:36.548Z"
+    },
+    {
+      "id": "9bfa628a-c9fd-4178-9eb5-146aac6b7df0",
+      "userId": "249b1bfd-e822-4b96-ba4d-0fce5f8be990",
+      "monthId": "4016c7bb-ad23-49bc-9cb4-2a774b0c2e8e",
+      "amount": 300,
+      "category": "Others",
+      "description": "Pay Arijit",
+      "date": "2026-05-28T19:06:51.626Z",
+      "createdAt": "2026-05-28T19:06:51.627Z"
+    },
+    {
+      "id": "f3093224-63ee-41b7-a8b3-f1c7d4156ad0",
+      "userId": "249b1bfd-e822-4b96-ba4d-0fce5f8be990",
+      "monthId": "2dd5bd6d-96f2-4346-b5c0-4f805724f318",
+      "amount": 15000,
+      "category": "Utilities",
+      "description": "Phone",
+      "date": "2026-05-28T19:12:23.205Z",
+      "createdAt": "2026-05-28T19:12:23.206Z"
+    }
+  ]
+}
