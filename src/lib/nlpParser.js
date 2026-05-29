@@ -84,7 +84,11 @@ export function parseExpense(text) {
     if (category !== 'Others') break;
   }
 
-  // 3. EXTRACT DESCRIPTION
+  // 3. EXTRACT TYPE (In vs Out)
+  const isIncome = /\b(gift|gifted|received|got|bonus|refund|refunded|income|salary|deposit|deposited|earn|earned|plus)\b/i.test(lowerText) || lowerText.includes('+');
+  const type = isIncome ? 'In' : 'Out';
+
+  // 4. EXTRACT DESCRIPTION
   // Clean description by removing:
   // - the matched amount text
   // - currency helper words: dollars, bucks, rupees, rs, inr, cents
@@ -129,6 +133,7 @@ export function parseExpense(text) {
   return {
     amount,
     category,
-    description
+    description,
+    type
   };
 }

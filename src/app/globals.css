@@ -6,8 +6,8 @@
   /* Shared static configurations */
   --color-success: #10ac84;
   --color-danger: #ee5253;
-  --color-primary: #5f27cd;
-  --color-primary-light: #c8d6e5;
+  --color-primary: #3F51B5;
+  --color-primary-light: #cbd5e0;
   
   --transition-smooth: all 0.3s cubic-bezier(0.25, 0.8, 0.25, 1);
   --transition-bounce: all 0.4s cubic-bezier(0.175, 0.885, 0.32, 1.275);
@@ -55,6 +55,25 @@
   --color-entertainment: #f15bb5;
   --color-health: #1dd1a1;
   --color-others: #2f3542;
+}
+
+/* Explicit Dark Card / Component Part variables for a beautiful hybrid UI */
+.dark-part {
+  --bg-color: #240a3d; /* Local deep purple fallback based on #A230ED */
+  --text-primary: #f5f6fa;
+  --text-secondary: #ebd3ff; /* Soft purple-white based on #A230ED */
+  --text-muted: #bc92e6; /* Muted violet based on #A230ED */
+  
+  /* Glowing Royal Purple Neumorphic Shadows custom-tuned to #A230ED */
+  --nm-shadow-outset: 8px 8px 16px #08010f, -8px -8px 16px #4d0a7a;
+  --nm-shadow-outset-sm: 4px 4px 8px #08010f, -4px -4px 8px #4d0a7a;
+  --nm-shadow-outset-lg: 12px 12px 24px #08010f, -12px -12px 24px #4d0a7a;
+  --nm-shadow-inset: inset 5px 5px 10px #08010f, inset -5px -5px 10px #4d0a7a;
+  --nm-shadow-inset-sm: inset 3px 3px 6px #08010f, inset -3px -3px 6px #4d0a7a;
+  
+  background: linear-gradient(135deg, #3d0d6e, #10021f) !important;
+  color: var(--text-primary) !important;
+  border: 1px solid rgba(162, 48, 237, 0.15) !important;
 }
 
 * {
@@ -345,6 +364,14 @@ html, body {
     background: transparent !important;
     display: block !important;
     overflow: visible !important;
+  }
+
+  /* Force active screen containers to expand and not clip print output */
+  .dashboard-panel > div,
+  .animate-fade-in {
+    height: auto !important;
+    overflow: visible !important;
+    position: static !important;
   }
 
   /* Hide the absolute theme switcher toggle on print */

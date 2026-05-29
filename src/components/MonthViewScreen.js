@@ -24,10 +24,51 @@ const categoryColors = {
   Others: 'var(--color-others)'
 };
 
-export default function MonthViewScreen({ month, onBack, onAddEntry }) {
+export default function MonthViewScreen({ month, onBack, onAddEntry, theme, toggleTheme }) {
   const [expenses, setExpenses] = useState([]);
   const [loading, setLoading] = useState(true);
   const [activeCategory, setActiveCategory] = useState(null); // Active category selected in chart
+
+  // Timezone-safe helper to parse a month card name (like "JULY 26") and compare it to the current IST month
+  const isFutureMonth = (monthName) => {
+    if (!monthName) return false;
+    
+    const clean = monthName.trim().toUpperCase();
+    const parts = clean.split(' ');
+    if (parts.length < 2) return false;
+    
+    const mName = parts[0];
+    const yPart = parts[1];
+    
+    const shortMonths = ["JAN", "FEB", "MAR", "APR", "MAY", "JUN", "JUL", "AUG", "SEP", "OCT", "NOV", "DEC"];
+    const longMonths = ["JANUARY", "FEBRUARY", "MARCH", "APRIL", "MAY", "JUNE", "JULY", "AUGUST", "SEPTEMBER", "OCTOBER", "NOVEMBER", "DECEMBER"];
+    
+    let mIndex = shortMonths.indexOf(mName.substring(0, 3));
+    if (mIndex === -1) {
+      mIndex = longMonths.indexOf(mName);
+    }
+    if (mIndex === -1) return false;
+    
+    let year = parseInt(yPart);
+    if (isNaN(year)) return false;
+    if (year < 100) {
+      year += 2000;
+    }
+    
+    // Get current date in IST
+    const todayISTStr = new Intl.DateTimeFormat('en-CA', {
+      timeZone: 'Asia/Kolkata',
+      year: 'numeric',
+      month: '2-digit',
+      day: '2-digit'
+    }).format(new Date());
+    
+    const [tYear, tMonth] = todayISTStr.split('-').map(Number);
+    const sMonthNum = mIndex + 1;
+    
+    const diffMonths = (year - tYear) * 12 + (sMonthNum - tMonth);
+    return diffMonths > 0;
+  };
 
   const fetchExpenses = async () => {
     try {
@@ -77,6 +118,7 @@ export default function MonthViewScreen({ month, onBack, onAddEntry }) {
     
     let total = 0;
     expenses.forEach(e => {
+      if (e.type === 'In') return; // skip income transactions for totals and chart segments
       const cat = e.category || 'Others';
       const amt = e.amount || 0;
       if (totals[cat] !== undefined) {
@@ -146,11 +188,15 @@ export default function MonthViewScreen({ month, onBack, onAddEntry }) {
     window.print();
   };
 
+  const isFuture = isFutureMonth(month.name);
+
   return (
     <div className="animate-fade-in" style={{
       display: 'flex',
       flexDirection: 'column',
       width: '100%',
+      height: '100%',
+      overflow: 'hidden',
       position: 'relative'
     }}>
       {/* Top Header Bar */}
@@ -158,55 +204,78 @@ export default function MonthViewScreen({ month, onBack, onAddEntry }) {
         display: 'flex',
         alignItems: 'center',
         justifyContent: 'space-between',
-        paddingBottom: '20px',
+        paddingBottom: '16px',
         borderBottom: '1px solid rgba(0,0,0,0.05)',
-        marginBottom: '10px'
+        marginBottom: '10px',
+        width: '100%'
       }}>
-        <div style={{ display: 'flex', alignItems: 'center', gap: '16px' }}>
+        <div style={{ display: 'flex', alignItems: 'center', gap: '8px', minWidth: 0 }}>
           <button
             onClick={onBack}
             className="nm-button"
             style={{
-              width: '40px',
-              height: '40px',
+              width: '38px',
+              height: '38px',
               borderRadius: '50%',
-              fontSize: '1rem'
+              fontSize: '1rem',
+              flexShrink: 0
             }}
           >
             ←
           </button>
           
           <h3 className="nm-inset-sm" style={{
-            padding: '8px 18px',
-            fontSize: '1rem',
+            padding: '8px 12px',
+            fontSize: '0.9rem',
             fontWeight: 800,
-            color: 'var(--color-primary)',
-            letterSpacing: '1px',
+            color: '#3F51B5', // Indigo color matching folder cards
+            letterSpacing: '0.5px',
             display: 'inline-flex',
             alignItems: 'center',
-            gap: '8px'
+            gap: '6px',
+            whiteSpace: 'nowrap',
+            borderRadius: '12px'
           }}>
-            📂 {month.name}
+            <span style={{ fontSize: '1rem' }}>📁</span> {month.name}
           </h3>
         </div>
-
-        {/* Print Ledger Action */}
-        <button
+ 
+        <div style={{ display: 'flex', alignItems: 'center', gap: '10px', flexShrink: 0 }}>
+          {/* Print Ledger Action */}
+          <button
             onClick={handlePrint}
             className="nm-button"
             style={{
               padding: '8px 14px',
-              fontSize: '0.75rem',
-              borderRadius: '10px',
-              gap: '4px',
-              color: 'var(--color-primary)',
-              marginRight: '48px' // Shifted to make room for theme toggle!
+              fontSize: '0.85rem',
+              borderRadius: '12px',
+              color: '#3F51B5',
+              fontWeight: 700
             }}
           >
-            📄 Export
+            Export
           </button>
-      </div>
 
+          <button
+            onClick={toggleTheme}
+            className="nm-button"
+            style={{
+              width: '38px',
+              height: '38px',
+              borderRadius: '50%',
+              fontSize: '1.15rem',
+              display: 'flex',
+              justifyContent: 'center',
+              alignItems: 'center',
+              padding: 0
+            }}
+            title="Toggle Theme"
+          >
+            {theme === 'light' ? '🌙' : '☀️'}
+          </button>
+        </div>
+      </div>
+ 
       {/* VERTICAL MOBILE VIEW LAYOUT */}
       <div style={{
         display: 'flex',
@@ -214,8 +283,7 @@ export default function MonthViewScreen({ month, onBack, onAddEntry }) {
         gap: '24px',
         flex: 1,
         overflowY: 'auto',
-        padding: '20px',
-        paddingBottom: '80px',
+        padding: '16px 12px 100px 12px',
         marginTop: '10px'
       }}>
         
@@ -463,9 +531,9 @@ export default function MonthViewScreen({ month, onBack, onAddEntry }) {
                       <span style={{
                         fontSize: '0.9rem',
                         fontWeight: 800,
-                        color: 'var(--text-primary)'
+                        color: expense.type === 'In' ? 'var(--color-success)' : 'var(--text-primary)'
                       }}>
-                        ₹{expense.amount.toLocaleString('en-IN', { minimumFractionDigits: 2 })}
+                        {expense.type === 'In' ? '+' : ''}₹{expense.amount.toLocaleString('en-IN', { minimumFractionDigits: 2 })}
                       </span>
                       <button
                         onClick={() => handleDeleteExpense(expense.id)}

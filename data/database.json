@@ -25,6 +25,24 @@
       "userId": "249b1bfd-e822-4b96-ba4d-0fce5f8be990",
       "name": "MAY",
       "createdAt": "2026-05-28T18:51:16.370Z"
+    },
+    {
+      "id": "2204ef6d-e82b-4a69-a1cc-76b406a90fb3",
+      "userId": "249b1bfd-e822-4b96-ba4d-0fce5f8be990",
+      "name": "JUNE 26",
+      "createdAt": "2026-05-28T19:21:41.170Z"
+    },
+    {
+      "id": "fdf11499-ea48-40e0-8af5-a8a753d5ce74",
+      "userId": "249b1bfd-e822-4b96-ba4d-0fce5f8be990",
+      "name": "JANUARY 26",
+      "createdAt": "2026-05-29T09:04:26.997Z"
+    },
+    {
+      "id": "51fd5021-7e2c-4b8d-ae85-7e4fe4013bff",
+      "userId": "249b1bfd-e822-4b96-ba4d-0fce5f8be990",
+      "name": "JULY 26",
+      "createdAt": "2026-05-29T09:10:27.946Z"
     }
   ],
   "expenses": [
@@ -57,6 +75,36 @@
       "description": "Phone",
       "date": "2026-05-28T19:12:23.205Z",
       "createdAt": "2026-05-28T19:12:23.206Z"
+    },
+    {
+      "id": "33427572-4ea7-4bbc-b8a0-6aa75b561ac2",
+      "userId": "249b1bfd-e822-4b96-ba4d-0fce5f8be990",
+      "monthId": "2204ef6d-e82b-4a69-a1cc-76b406a90fb3",
+      "amount": 100000,
+      "category": "Utilities",
+      "description": "Laptop bill",
+      "date": "2026-05-28T19:22:19.752Z",
+      "createdAt": "2026-05-28T19:22:19.752Z"
+    },
+    {
+      "id": "772caff3-06f2-4410-88f1-64fdbca79711",
+      "userId": "249b1bfd-e822-4b96-ba4d-0fce5f8be990",
+      "monthId": "4016c7bb-ad23-49bc-9cb4-2a774b0c2e8e",
+      "amount": 10000,
+      "category": "Entertainment",
+      "description": "Birthday party",
+      "date": "2026-05-29T08:49:58.826Z",
+      "createdAt": "2026-05-29T08:49:58.827Z"
+    },
+    {
+      "id": "126f13eb-037c-4434-9aeb-e5e3d7221515",
+      "userId": "249b1bfd-e822-4b96-ba4d-0fce5f8be990",
+      "monthId": "4016c7bb-ad23-49bc-9cb4-2a774b0c2e8e",
+      "amount": 100,
+      "category": "Others",
+      "description": "+",
+      "date": "2026-05-29T08:52:07.780Z",
+      "createdAt": "2026-05-29T08:52:07.780Z"
     }
   ]
 }

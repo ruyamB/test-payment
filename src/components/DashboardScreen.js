@@ -2,7 +2,7 @@
 
 import { useState, useEffect } from 'react';
 
-export default function DashboardScreen({ user, onSelectMonth, onLogout }) {
+export default function DashboardScreen({ user, onSelectMonth, onLogout, theme, toggleTheme }) {
   const [months, setMonths] = useState([]);
   const [loading, setLoading] = useState(true);
   const [showAddModal, setShowAddModal] = useState(false);
@@ -39,6 +39,12 @@ export default function DashboardScreen({ user, onSelectMonth, onLogout }) {
     
     // Validate format (e.g., "MAY 26" or "May 2026")
     const cleanName = newMonthName.trim().toUpperCase();
+
+    // Block future months (next month or later) entirely
+    if (isFutureMonth(cleanName)) {
+      setModalError('Blocked: You cannot create a card folder for next month or future months!');
+      return;
+    }
     
     setCreating(true);
     setModalError('');
@@ -66,12 +72,60 @@ export default function DashboardScreen({ user, onSelectMonth, onLogout }) {
     }
   };
 
-  // Helper to suggest current month name like "MAY 26"
+  // Timezone-safe helper to parse a month card name (like "JULY 26") and compare it to the current IST month
+  const isFutureMonth = (monthName) => {
+    if (!monthName) return false;
+    
+    const clean = monthName.trim().toUpperCase();
+    const parts = clean.split(' ');
+    if (parts.length < 2) return false;
+    
+    const mName = parts[0];
+    const yPart = parts[1];
+    
+    const shortMonths = ["JAN", "FEB", "MAR", "APR", "MAY", "JUN", "JUL", "AUG", "SEP", "OCT", "NOV", "DEC"];
+    const longMonths = ["JANUARY", "FEBRUARY", "MARCH", "APRIL", "MAY", "JUNE", "JULY", "AUGUST", "SEPTEMBER", "OCTOBER", "NOVEMBER", "DECEMBER"];
+    
+    let mIndex = shortMonths.indexOf(mName.substring(0, 3));
+    if (mIndex === -1) {
+      mIndex = longMonths.indexOf(mName);
+    }
+    if (mIndex === -1) return false;
+    
+    let year = parseInt(yPart);
+    if (isNaN(year)) return false;
+    if (year < 100) {
+      year += 2000;
+    }
+    
+    // Get current date in IST
+    const todayISTStr = new Intl.DateTimeFormat('en-CA', {
+      timeZone: 'Asia/Kolkata',
+      year: 'numeric',
+      month: '2-digit',
+      day: '2-digit'
+    }).format(new Date());
+    
+    const [tYear, tMonth] = todayISTStr.split('-').map(Number);
+    const sMonthNum = mIndex + 1;
+    
+    const diffMonths = (year - tYear) * 12 + (sMonthNum - tMonth);
+    return diffMonths > 0;
+  };
+
+  // Helper to suggest current month name like "MAY 26" based on Indian Standard Time (IST)
   const getSuggestedMonth = () => {
+    const todayISTStr = new Intl.DateTimeFormat('en-CA', {
+      timeZone: 'Asia/Kolkata',
+      year: 'numeric',
+      month: '2-digit',
+      day: '2-digit'
+    }).format(new Date());
+    
+    const [year, monthNum] = todayISTStr.split('-').map(Number);
     const monthsList = ["JAN", "FEB", "MAR", "APR", "MAY", "JUN", "JUL", "AUG", "SEP", "OCT", "NOV", "DEC"];
-    const now = new Date();
-    const m = monthsList[now.getMonth()];
-    const y = now.getFullYear().toString().slice(-2);
+    const m = monthsList[monthNum - 1];
+    const y = year.toString().slice(-2);
     return `${m} ${y}`;
   };
 
@@ -88,35 +142,65 @@ export default function DashboardScreen({ user, onSelectMonth, onLogout }) {
         display: 'flex',
         justifyContent: 'space-between',
         alignItems: 'center',
-        marginBottom: '32px'
+        marginBottom: '32px',
+        width: '100%',
+        gap: '12px'
       }}>
-        <div>
-          <span style={{ fontSize: '0.8rem', fontWeight: 600, color: 'var(--text-muted)' }}>HELLO,</span>
-          <h2 style={{ fontSize: '1.25rem', fontWeight: 700, color: 'var(--text-primary)', marginTop: '2px' }}>
+        <div style={{ minWidth: 0, flex: 1 }}>
+          <span style={{ fontSize: '0.8rem', fontWeight: 650, color: 'var(--text-muted)', letterSpacing: '0.5px' }}>HELLO,</span>
+          <h2 style={{
+            fontSize: '1.25rem',
+            fontWeight: 800,
+            color: 'var(--text-primary)',
+            marginTop: '2px',
+            whiteSpace: 'nowrap',
+            overflow: 'hidden',
+            textOverflow: 'ellipsis',
+            width: '100%'
+          }} title={`@${user?.username}`}>
             @{user?.username}
           </h2>
         </div>
-        <button
-          onClick={onLogout}
-          className="nm-button"
-          style={{
-            padding: '10px 16px',
-            fontSize: '0.85rem',
-            borderRadius: '12px',
-            color: 'var(--color-danger)',
-            gap: '6px'
-          }}
-        >
-          Logout
-        </button>
+        <div style={{ display: 'flex', alignItems: 'center', gap: '12px', flexShrink: 0 }}>
+          <button
+            onClick={onLogout}
+            className="nm-button"
+            style={{
+              padding: '10px 16px',
+              fontSize: '0.85rem',
+              borderRadius: '12px',
+              color: 'var(--color-danger)',
+              fontWeight: 700
+            }}
+          >
+            Logout
+          </button>
+          <button
+            onClick={toggleTheme}
+            className="nm-button"
+            style={{
+              width: '38px',
+              height: '38px',
+              borderRadius: '50%',
+              fontSize: '1.15rem',
+              display: 'flex',
+              justifyContent: 'center',
+              alignItems: 'center',
+              padding: 0
+            }}
+            title="Toggle Theme"
+          >
+            {theme === 'light' ? '🌙' : '☀️'}
+          </button>
+        </div>
       </div>
 
       {/* Main Grid Title */}
       <div style={{ marginBottom: '20px' }}>
-        <h3 style={{ fontSize: '1.1rem', fontWeight: 700, color: 'var(--text-primary)' }}>
+        <h3 style={{ fontSize: '1.15rem', fontWeight: 800, color: 'var(--text-primary)' }}>
           Expense Folders
         </h3>
-        <p style={{ fontSize: '0.8rem', color: 'var(--text-secondary)' }}>Select a workspace or add a new one.</p>
+        <p style={{ fontSize: '0.8rem', fontWeight: 500, color: 'var(--text-secondary)' }}>Select a workspace or add a new one.</p>
       </div>
 
       {/* Month Folders Grid */}
@@ -165,14 +249,14 @@ export default function DashboardScreen({ user, onSelectMonth, onLogout }) {
             justifyContent: 'center',
             alignItems: 'center',
             fontSize: '1.5rem',
-            color: 'var(--color-primary)',
+            color: '#3F51B5',
             fontWeight: 'bold',
             boxShadow: 'var(--nm-shadow-outset-sm)',
             backgroundColor: 'var(--bg-color)'
           }}>
             +
           </div>
-          <span style={{ fontSize: '0.9rem', fontWeight: 600, color: 'var(--text-secondary)' }}>Add Month</span>
+          <span style={{ fontSize: '0.85rem', fontWeight: 700, color: 'var(--text-secondary)' }}>Add Month</span>
         </div>
 
         {loading ? (
@@ -204,20 +288,23 @@ export default function DashboardScreen({ user, onSelectMonth, onLogout }) {
             >
               {/* Folder Icon / Month Code */}
               <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
-                <span style={{
-                  fontSize: '0.95rem',
-                  fontWeight: 800,
-                  color: 'var(--color-primary)',
-                  letterSpacing: '0.5px',
-                  background: 'rgba(108, 92, 231, 0.08)',
-                  padding: '4px 10px',
-                  borderRadius: '8px'
-                }}>
-                  📂 {month.name.split(' ')[0]}
-                </span>
-                <span style={{ fontSize: '0.75rem', fontWeight: 600, color: 'var(--text-muted)' }}>
-                  '26
-                </span>
+                <div style={{ display: 'flex', alignItems: 'center', gap: '6px' }}>
+                  <span style={{ fontSize: '1.2rem', color: '#ffbe76' }}>📁</span>
+                  <span style={{
+                    fontSize: '0.95rem',
+                    fontWeight: 850,
+                    color: '#3F51B5', // beautiful royal indigo/blue color matching screenshot
+                    letterSpacing: '0.5px',
+                    textTransform: 'uppercase'
+                  }}>
+                    {month.name.split(' ')[0]}
+                  </span>
+                </div>
+                {month.name.split(' ')[1] && (
+                  <span style={{ fontSize: '0.75rem', fontWeight: 600, color: 'var(--text-muted)' }}>
+                    '{month.name.split(' ')[1]}
+                  </span>
+                )}
               </div>
 
               {/* Summary Stats */}

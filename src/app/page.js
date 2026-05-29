@@ -9,6 +9,7 @@ import AddExpenseScreen from '@/components/AddExpenseScreen';
 
 export default function Home() {
   const [theme, setTheme] = useState('light');
+  const toggleTheme = () => setTheme(prev => prev === 'light' ? 'dark' : 'light');
   const [showWelcome, setShowWelcome] = useState(true);
   const [user, setUser] = useState(null);
   const [loading, setLoading] = useState(true);
@@ -21,12 +22,6 @@ export default function Home() {
       setShowWelcome(false);
     }, 2500);
     return () => clearTimeout(splashTimer);
-  }, []);
-
-  // 2. Load theme choice from local storage
-  useEffect(() => {
-    const savedTheme = localStorage.getItem('payup-theme') || 'light';
-    setTheme(savedTheme);
   }, []);
 
   // 3. Check active session on load
@@ -49,14 +44,6 @@ export default function Home() {
     };
     checkSession();
   }, []);
-
-  const toggleTheme = () => {
-    setTheme((prev) => {
-      const nextTheme = prev === 'light' ? 'dark' : 'light';
-      localStorage.setItem('payup-theme', nextTheme);
-      return nextTheme;
-    });
-  };
 
   const handleLogout = async () => {
     try {
@@ -116,6 +103,8 @@ export default function Home() {
         return (
           <DashboardScreen
             user={user}
+            theme={theme}
+            toggleTheme={toggleTheme}
             onSelectMonth={(month) => {
               setSelectedMonth(month);
               setActiveScreen('monthView');
@@ -127,6 +116,8 @@ export default function Home() {
         return (
           <MonthViewScreen
             month={selectedMonth}
+            theme={theme}
+            toggleTheme={toggleTheme}
             onBack={() => setActiveScreen('dashboard')}
             onAddEntry={() => setActiveScreen('addEntry')}
           />
@@ -135,6 +126,8 @@ export default function Home() {
         return (
           <AddExpenseScreen
             month={selectedMonth}
+            theme={theme}
+            toggleTheme={toggleTheme}
             onBack={() => setActiveScreen('monthView')}
             onEntryAdded={() => {
               setActiveScreen('monthView');
@@ -145,6 +138,8 @@ export default function Home() {
         return (
           <DashboardScreen
             user={user}
+            theme={theme}
+            toggleTheme={toggleTheme}
             onSelectMonth={(month) => {
               setSelectedMonth(month);
               setActiveScreen('monthView');
@@ -159,33 +154,6 @@ export default function Home() {
     <main className={`app-container ${theme}-theme`}>
       <div className="dashboard-panel animate-scale-up" style={{ position: 'relative' }}>
         {showWelcome && <WelcomeScreen />}
-        
-        {/* Manual Neumorphic Light/Dark Theme Switcher */}
-        {!showWelcome && (
-          <button
-            onClick={toggleTheme}
-            className="nm-button"
-            style={{
-              position: 'absolute',
-              top: '20px',
-              right: '20px',
-              width: '40px',
-              height: '40px',
-              borderRadius: '50%',
-              zIndex: 9999,
-              fontSize: '1.1rem',
-              display: 'flex',
-              justifyContent: 'center',
-              alignItems: 'center',
-              backgroundColor: 'var(--bg-color)',
-              border: '1px solid rgba(255,255,255,0.4)',
-              boxShadow: 'var(--nm-shadow-outset-sm)'
-            }}
-            title="Toggle light/dark mode"
-          >
-            {theme === 'light' ? '🌙' : '☀️'}
-          </button>
-        )}
 
         {renderScreen()}
       </div>

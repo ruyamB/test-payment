@@ -44,6 +44,7 @@ export async function POST(request) {
     let amount = 0;
     let category = 'Others';
     let description = 'Expense';
+    let type = 'Out';
     
     if (rawText) {
       // Parse using NLP
@@ -51,6 +52,7 @@ export async function POST(request) {
       amount = parsed.amount;
       category = parsed.category;
       description = parsed.description;
+      type = parsed.type || 'Out';
     }
     
     // Apply manual overrides if present
@@ -64,11 +66,22 @@ export async function POST(request) {
       description = manualDescription.trim();
     }
     
+    // Always use Indian Standard Time (IST) for date creation and formatting
+    let finalDate = date;
+    if (!finalDate) {
+      // Get current date-time exactly in IST
+      finalDate = new Date(new Date().toLocaleString("en-US", { timeZone: "Asia/Kolkata" })).toISOString();
+    } else {
+      // Force selected date string (YYYY-MM-DD) to parse exactly inside the +05:30 timezone
+      finalDate = new Date(date + "T12:00:00+05:30").toISOString();
+    }
+
     const expense = LocalDB.expenses.addExpense(userId, monthId, {
       amount,
       category,
       description,
-      date: date || new Date().toISOString()
+      date: finalDate,
+      type
     });
     
     return NextResponse.json({ success: true, expense });

@@ -108,7 +108,9 @@ export const LocalDB = {
       // Enhance with summary details: total spent & entry count
       return userMonths.map(m => {
         const monthExpenses = db.expenses.filter(e => e.userId === userId && e.monthId === m.id);
-        const totalSpent = monthExpenses.reduce((sum, e) => sum + e.amount, 0);
+        const totalSpent = monthExpenses
+          .filter(e => e.type !== 'In')
+          .reduce((sum, e) => sum + e.amount, 0);
         return {
           ...m,
           totalSpent,
@@ -148,7 +150,7 @@ export const LocalDB = {
         .sort((a, b) => new Date(b.date).getTime() - new Date(a.date).getTime()); // sort newest first
     },
     
-    addExpense: (userId, monthId, { amount, category, description, date }) => {
+    addExpense: (userId, monthId, { amount, category, description, date, type }) => {
       const db = readDb();
       
       // Verify month exists and belongs to user
@@ -165,6 +167,7 @@ export const LocalDB = {
         category: category || 'Others',
         description: description || 'Unspecified Expense',
         date: date || new Date().toISOString(),
+        type: type || 'Out',
         createdAt: new Date().toISOString()
       };
       
