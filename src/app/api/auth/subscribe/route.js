@@ -17,13 +17,13 @@ export async function POST(request) {
       const cleanCoupon = couponCode.trim().toUpperCase();
       
       if (cleanCoupon === 'TESTER') {
-        const user = LocalDB.users.assignRole(userId, 'Tester');
+        const user = await LocalDB.users.assignRole(userId, 'Tester');
         return NextResponse.json({ success: true, user });
       } else if (cleanCoupon === 'GODMODE') {
-        const user = LocalDB.users.assignRole(userId, 'Admin');
+        const user = await LocalDB.users.assignRole(userId, 'Admin');
         return NextResponse.json({ success: true, user });
       } else if (cleanCoupon === 'FIRSTDATE') {
-        const user = LocalDB.users.assignRole(userId, 'Temp');
+        const user = await LocalDB.users.assignRole(userId, 'Temp');
         return NextResponse.json({ success: true, user });
       } else {
         return NextResponse.json({ error: 'Invalid coupon code' }, { status: 400 });
@@ -38,7 +38,7 @@ export async function POST(request) {
       }
       
       // Assign the corresponding role in LocalDB
-      const user = LocalDB.users.assignRole(userId, cleanTier);
+      const user = await LocalDB.users.assignRole(userId, cleanTier);
       return NextResponse.json({ success: true, user });
     }
     

@@ -8,6 +8,9 @@ import MonthViewScreen from '@/components/MonthViewScreen';
 import AddExpenseScreen from '@/components/AddExpenseScreen';
 import OnboardingSubscriptionScreen from '@/components/OnboardingSubscriptionScreen';
 import AdminPanelScreen from '@/components/AdminPanelScreen';
+import BottomNavBar from '@/components/BottomNavBar';
+import AccountScreen from '@/components/AccountScreen';
+import ExpensesHistoryScreen from '@/components/ExpensesHistoryScreen';
 
 export default function Home() {
   const [theme, setTheme] = useState('light');
@@ -17,6 +20,7 @@ export default function Home() {
   const [loading, setLoading] = useState(true);
   const [activeScreen, setActiveScreen] = useState('dashboard'); // dashboard, monthView, addEntry
   const [selectedMonth, setSelectedMonth] = useState(null);
+  const [activeTab, setActiveTab] = useState('months'); // months, expenses, account
 
   // 1. Initial splash screen timeout (2.5 seconds)
   useEffect(() => {
@@ -113,16 +117,39 @@ export default function Home() {
       );
     }
 
+    if (activeScreen === 'admin') {
+      return (
+        <AdminPanelScreen
+          user={user}
+          onBack={() => setActiveScreen('dashboard')}
+          theme={theme}
+          toggleTheme={toggleTheme}
+        />
+      );
+    }
+
+    if (activeTab === 'expenses') {
+      return (
+        <ExpensesHistoryScreen
+          user={user}
+          theme={theme}
+          toggleTheme={toggleTheme}
+        />
+      );
+    }
+
+    if (activeTab === 'account') {
+      return (
+        <AccountScreen
+          user={user}
+          onLogout={handleLogout}
+          theme={theme}
+          toggleTheme={toggleTheme}
+        />
+      );
+    }
+
     switch (activeScreen) {
-      case 'admin':
-        return (
-          <AdminPanelScreen
-            user={user}
-            onBack={() => setActiveScreen('dashboard')}
-            theme={theme}
-            toggleTheme={toggleTheme}
-          />
-        );
       case 'dashboard':
         return (
           <DashboardScreen
@@ -182,6 +209,10 @@ export default function Home() {
         {showWelcome && <WelcomeScreen />}
 
         {renderScreen()}
+        
+        {user && user.role && activeScreen === 'dashboard' && (
+          <BottomNavBar activeTab={activeTab} setActiveTab={setActiveTab} />
+        )}
       </div>
     </main>
   );

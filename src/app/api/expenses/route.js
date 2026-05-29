@@ -11,7 +11,7 @@ export async function GET(request) {
     return NextResponse.json({ error: 'Unauthorized' }, { status: 401 });
   }
   
-  const user = LocalDB.users.getById(userId);
+  const user = await LocalDB.users.getById(userId);
   if (!user) {
     return NextResponse.json({ error: 'Unauthorized' }, { status: 401 });
   }
@@ -21,10 +21,6 @@ export async function GET(request) {
   
   const { searchParams } = new URL(request.url);
   const monthId = searchParams.get('monthId');
-  
-  if (!monthId) {
-    return NextResponse.json({ error: 'Month ID is required' }, { status: 400 });
-  }
   
   try {
     const expenses = LocalDB.expenses.getExpenses(userId, monthId);
@@ -42,7 +38,7 @@ export async function POST(request) {
     return NextResponse.json({ error: 'Unauthorized' }, { status: 401 });
   }
   
-  const user = LocalDB.users.getById(userId);
+  const user = await LocalDB.users.getById(userId);
   if (!user) {
     return NextResponse.json({ error: 'Unauthorized' }, { status: 401 });
   }
@@ -114,7 +110,7 @@ export async function DELETE(request) {
     return NextResponse.json({ error: 'Unauthorized' }, { status: 401 });
   }
   
-  const user = LocalDB.users.getById(userId);
+  const user = await LocalDB.users.getById(userId);
   if (!user) {
     return NextResponse.json({ error: 'Unauthorized' }, { status: 401 });
   }

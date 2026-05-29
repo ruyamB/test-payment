@@ -13,7 +13,7 @@ export async function POST(request) {
       );
     }
     
-    const user = LocalDB.users.login(username, password);
+    const user = await LocalDB.users.login(username, password);
     
     // Set cookie
     const cookieStore = await cookies();

@@ -1,10 +1,23 @@
 import fs from 'fs';
 import path from 'path';
 import crypto from 'crypto';
+import { Pool } from 'pg';
 
 const DB_PATH = path.join(process.cwd(), 'data', 'database.json');
 
-// Ensure database file and directory exist
+// Initialize Remote Supabase PostgreSQL Pool
+const pool = new Pool({
+  user: 'postgres',
+  host: 'db.udzrohaozuodsdkbpohd.supabase.co',
+  database: 'postgres',
+  password: 'zDy%3V@ekPbVC#*',
+  port: 5432,
+  ssl: {
+    rejectUnauthorized: false
+  }
+});
+
+// Ensure database file and directory exist locally for local month/expense entries
 function initDb() {
   const dir = path.dirname(DB_PATH);
   if (!fs.existsSync(dir)) {
@@ -13,7 +26,7 @@ function initDb() {
   if (!fs.existsSync(DB_PATH)) {
     fs.writeFileSync(
       DB_PATH,
-      JSON.stringify({ users: [], months: [], expenses: [] }, null, 2),
+      JSON.stringify({ months: [], expenses: [] }, null, 2),
       'utf8'
     );
   }
@@ -24,10 +37,13 @@ function readDb() {
   initDb();
   try {
     const data = fs.readFileSync(DB_PATH, 'utf8');
-    return JSON.parse(data);
+    const parsed = JSON.parse(data);
+    if (!parsed.months) parsed.months = [];
+    if (!parsed.expenses) parsed.expenses = [];
+    return parsed;
   } catch (err) {
     console.error('Error reading database, resetting...', err);
-    return { users: [], months: [], expenses: [] };
+    return { months: [], expenses: [] };
   }
 }
 
@@ -37,23 +53,22 @@ function writeDb(data) {
   fs.writeFileSync(DB_PATH, JSON.stringify(data, null, 2), 'utf8');
 }
 
-// Simple salt/hash password helper using Node built-in crypto
+// Simple salt/hash password helper
 function hashPassword(password) {
   return crypto.createHash('sha256').update(password).digest('hex');
 }
 
 export const LocalDB = {
   users: {
-    register: (username, password) => {
-      const db = readDb();
+    register: async (username, password) => {
       const normalizedUsername = username.trim().toLowerCase();
       
       if (!username || !password) {
         throw new Error('Username and password are required');
       }
       
-      const existing = db.users.find(u => u.username.toLowerCase() === normalizedUsername);
-      if (existing) {
+      const existing = await pool.query('SELECT * FROM users WHERE LOWER(username) = $1', [normalizedUsername]);
+      if (existing.rows.length > 0) {
         throw new Error('Username already exists');
       }
       
@@ -67,10 +82,12 @@ export const LocalDB = {
         roleExpiry: null
       };
       
-      db.users.push(newUser);
-      writeDb(db);
+      await pool.query(
+        'INSERT INTO users (id, username, password_hash, created_at, role, subscription_activated_at, role_expiry) VALUES ($1, $2, $3, $4, $5, $6, $7)',
+        [newUser.id, newUser.username, newUser.passwordHash, newUser.createdAt, newUser.role, newUser.subscriptionActivatedAt, newUser.roleExpiry]
+      );
       
-      // Auto-create some default months for new user convenience (e.g., current month and past month)
+      // Auto-create some default months locally for new user convenience (keeps "user entries local")
       const currentYearShort = new Date().getFullYear().toString().slice(-2);
       const monthsList = ["JAN", "FEB", "MAR", "APR", "MAY", "JUN", "JUL", "AUG", "SEP", "OCT", "NOV", "DEC"];
       const currentMonthIndex = new Date().getMonth();
@@ -90,29 +107,34 @@ export const LocalDB = {
       };
     },
     
-    login: (username, password) => {
-      const db = readDb();
+    login: async (username, password) => {
       const normalizedUsername = username.trim().toLowerCase();
       
-      const user = db.users.find(u => u.username.toLowerCase() === normalizedUsername);
-      if (!user) {
+      const res = await pool.query('SELECT * FROM users WHERE LOWER(username) = $1', [normalizedUsername]);
+      if (res.rows.length === 0) {
         throw new Error('Invalid username or password');
       }
       
+      const user = res.rows[0];
       const hash = hashPassword(password);
-      if (user.passwordHash !== hash) {
+      if (user.password_hash !== hash) {
         throw new Error('Invalid username or password');
       }
       
-      // Check for Temp role expiration here too!
-      if (user.role === 'Temp' && user.subscriptionActivatedAt) {
-        const elapsed = Date.now() - new Date(user.subscriptionActivatedAt).getTime();
+      // Check for Temp role expiration here and auto-remove user + their reports from remote DB if expired!
+      if (user.role === 'Temp' && user.subscription_activated_at) {
+        const elapsed = Date.now() - new Date(user.subscription_activated_at).getTime();
         if (elapsed > 24 * 60 * 60 * 1000) {
-          // Expired! Delete user & return error
-          db.users = db.users.filter(u => u.id !== user.id);
+          // Permanently delete user + their reports from remote Postgres
+          await pool.query('DELETE FROM users WHERE id = $1', [user.id]);
+          await pool.query('DELETE FROM reports WHERE user_id = $1', [user.id]);
+          
+          // Clean up their months & expenses locally
+          const db = readDb();
           db.months = db.months.filter(m => m.userId !== user.id);
           db.expenses = db.expenses.filter(e => e.userId !== user.id);
           writeDb(db);
+          
           throw new Error('Your temporary test account has expired and been deleted.');
         }
       }
@@ -121,21 +143,25 @@ export const LocalDB = {
         id: user.id, 
         username: user.username,
         role: user.role || null,
-        subscriptionActivatedAt: user.subscriptionActivatedAt || null,
-        roleExpiry: user.roleExpiry || null
+        subscriptionActivatedAt: user.subscription_activated_at ? new Date(user.subscription_activated_at).toISOString() : null,
+        roleExpiry: user.role_expiry ? new Date(user.role_expiry).toISOString() : null
       };
     },
 
-    getById: (userId) => {
-      const db = readDb();
-      const user = db.users.find(u => u.id === userId);
-      if (!user) return null;
+    getById: async (userId) => {
+      const res = await pool.query('SELECT * FROM users WHERE id = $1', [userId]);
+      if (res.rows.length === 0) return null;
       
-      // Auto-delete Temp users if expired (24 in-app/real hours)
-      if (user.role === 'Temp' && user.subscriptionActivatedAt) {
-        const elapsed = Date.now() - new Date(user.subscriptionActivatedAt).getTime();
+      const user = res.rows[0];
+      
+      // Auto-delete Temp users from remote Postgres if expired (24 hours)
+      if (user.role === 'Temp' && user.subscription_activated_at) {
+        const elapsed = Date.now() - new Date(user.subscription_activated_at).getTime();
         if (elapsed > 24 * 60 * 60 * 1000) {
-          db.users = db.users.filter(u => u.id !== userId);
+          await pool.query('DELETE FROM users WHERE id = $1', [userId]);
+          await pool.query('DELETE FROM reports WHERE user_id = $1', [userId]);
+          
+          const db = readDb();
           db.months = db.months.filter(m => m.userId !== userId);
           db.expenses = db.expenses.filter(e => e.userId !== userId);
           writeDb(db);
@@ -143,14 +169,14 @@ export const LocalDB = {
         }
       }
       
-      // Auto-expire standard roles but don't delete user, just reset role
-      if (user.role && user.roleExpiry) {
-        const elapsed = Date.now() - new Date(user.roleExpiry).getTime();
+      // Auto-expire standard roles: reset in remote Postgres
+      if (user.role && user.role_expiry) {
+        const elapsed = Date.now() - new Date(user.role_expiry).getTime();
         if (elapsed > 0) {
+          await pool.query('UPDATE users SET role = NULL, role_expiry = NULL, subscription_activated_at = NULL WHERE id = $1', [userId]);
           user.role = null;
-          user.roleExpiry = null;
-          user.subscriptionActivatedAt = null;
-          writeDb(db);
+          user.role_expiry = null;
+          user.subscription_activated_at = null;
         }
       }
       
@@ -158,16 +184,12 @@ export const LocalDB = {
         id: user.id,
         username: user.username,
         role: user.role || null,
-        subscriptionActivatedAt: user.subscriptionActivatedAt || null,
-        roleExpiry: user.roleExpiry || null
+        subscriptionActivatedAt: user.subscription_activated_at ? new Date(user.subscription_activated_at).toISOString() : null,
+        roleExpiry: user.role_expiry ? new Date(user.role_expiry).toISOString() : null
       };
     },
 
-    assignRole: (userId, role) => {
-      const db = readDb();
-      const user = db.users.find(u => u.id === userId);
-      if (!user) throw new Error('User not found');
-      
+    assignRole: async (userId, role) => {
       const activatedAt = new Date().toISOString();
       let expiry = null;
       
@@ -183,38 +205,45 @@ export const LocalDB = {
         expiry = new Date(Date.now() + 24 * 60 * 60 * 1000).toISOString();
       }
       
-      user.role = role;
-      user.subscriptionActivatedAt = activatedAt;
-      user.roleExpiry = expiry;
+      await pool.query(
+        'UPDATE users SET role = $1, subscription_activated_at = $2, role_expiry = $3 WHERE id = $4',
+        [role, activatedAt, expiry, userId]
+      );
       
-      writeDb(db);
+      const res = await pool.query('SELECT * FROM users WHERE id = $1', [userId]);
+      const user = res.rows[0];
+      
       return {
         id: user.id,
         username: user.username,
         role: user.role,
-        subscriptionActivatedAt: user.subscriptionActivatedAt,
-        roleExpiry: user.roleExpiry
+        subscriptionActivatedAt: user.subscription_activated_at ? new Date(user.subscription_activated_at).toISOString() : null,
+        roleExpiry: user.role_expiry ? new Date(user.role_expiry).toISOString() : null
       };
     },
 
-    getAllUsers: () => {
-      const db = readDb();
-      return db.users.map(u => ({
+    getAllUsers: async () => {
+      const res = await pool.query('SELECT * FROM users ORDER BY created_at DESC');
+      return res.rows.map(u => ({
         id: u.id,
         username: u.username,
         role: u.role || null,
-        createdAt: u.createdAt,
-        subscriptionActivatedAt: u.subscriptionActivatedAt || null,
-        roleExpiry: u.roleExpiry || null
+        createdAt: u.created_at ? new Date(u.created_at).toISOString() : null,
+        subscriptionActivatedAt: u.subscription_activated_at ? new Date(u.subscription_activated_at).toISOString() : null,
+        roleExpiry: u.role_expiry ? new Date(u.role_expiry).toISOString() : null
       }));
     },
 
-    deleteUser: (userId) => {
+    deleteUser: async (userId) => {
+      await pool.query('DELETE FROM users WHERE id = $1', [userId]);
+      await pool.query('DELETE FROM reports WHERE user_id = $1', [userId]);
+      
+      // Delete local month/expense files (local preservation)
       const db = readDb();
-      db.users = db.users.filter(u => u.id !== userId);
       db.months = db.months.filter(m => m.userId !== userId);
       db.expenses = db.expenses.filter(e => e.userId !== userId);
       writeDb(db);
+      
       return { success: true };
     }
   },
@@ -265,6 +294,11 @@ export const LocalDB = {
   expenses: {
     getExpenses: (userId, monthId) => {
       const db = readDb();
+      if (!monthId) {
+        return db.expenses
+          .filter(e => e.userId === userId)
+          .sort((a, b) => new Date(b.date).getTime() - new Date(a.date).getTime());
+      }
       return db.expenses
         .filter(e => e.userId === userId && e.monthId === monthId)
         .sort((a, b) => new Date(b.date).getTime() - new Date(a.date).getTime()); // sort newest first
@@ -308,6 +342,37 @@ export const LocalDB = {
       
       writeDb(db);
       return { success: true };
+    }
+  },
+  
+  reports: {
+    createReport: async (userId, { title, description, category }) => {
+      const resUser = await pool.query('SELECT username FROM users WHERE id = $1', [userId]);
+      if (resUser.rows.length === 0) throw new Error('User not found');
+      const username = resUser.rows[0].username;
+      
+      const id = crypto.randomUUID();
+      const createdAt = new Date().toISOString();
+      
+      await pool.query(
+        'INSERT INTO reports (id, user_id, username, title, description, category, created_at) VALUES ($1, $2, $3, $4, $5, $6, $7)',
+        [id, userId, username, title.trim(), description.trim(), category || 'Other', createdAt]
+      );
+      
+      return { id, userId, username, title, description, category, createdAt };
+    },
+    
+    getAllReports: async () => {
+      const res = await pool.query('SELECT * FROM reports ORDER BY created_at DESC');
+      return res.rows.map(r => ({
+        id: r.id,
+        userId: r.user_id,
+        username: r.username,
+        title: r.title,
+        description: r.description,
+        category: r.category,
+        createdAt: r.created_at ? new Date(r.created_at).toISOString() : null
+      }));
     }
   }
 };

@@ -167,7 +167,7 @@ export default function DashboardScreen({ user, onSelectMonth, onLogout, theme, 
               onClick={onAdminClick}
               className="nm-button"
               style={{
-                padding: '10px 16px',
+                padding: '10px 18px',
                 fontSize: '0.85rem',
                 borderRadius: '12px',
                 color: 'var(--color-primary)',
@@ -178,36 +178,6 @@ export default function DashboardScreen({ user, onSelectMonth, onLogout, theme, 
               Admin Panel
             </button>
           )}
-          <button
-            onClick={onLogout}
-            className="nm-button"
-            style={{
-              padding: '10px 16px',
-              fontSize: '0.85rem',
-              borderRadius: '12px',
-              color: 'var(--color-danger)',
-              fontWeight: 700
-            }}
-          >
-            Logout
-          </button>
-          <button
-            onClick={toggleTheme}
-            className="nm-button"
-            style={{
-              width: '38px',
-              height: '38px',
-              borderRadius: '50%',
-              fontSize: '1.15rem',
-              display: 'flex',
-              justifyContent: 'center',
-              alignItems: 'center',
-              padding: 0
-            }}
-            title="Toggle Theme"
-          >
-            {theme === 'light' ? '🌙' : '☀️'}
-          </button>
         </div>
       </div>
 

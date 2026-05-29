@@ -11,7 +11,7 @@ export async function GET() {
   }
   
   try {
-    const user = LocalDB.users.getById(userId);
+    const user = await LocalDB.users.getById(userId);
     
     if (!user) {
       // Cookie exists but user was not found or expired and was deleted! Clear session cookie.

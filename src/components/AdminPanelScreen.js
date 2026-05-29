@@ -4,6 +4,8 @@ import { useState, useEffect } from 'react';
 
 export default function AdminPanelScreen({ user, onBack, theme, toggleTheme }) {
   const [users, setUsers] = useState([]);
+  const [reports, setReports] = useState([]);
+  const [activeTab, setActiveTab] = useState('users'); // users, reports
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState('');
   const [success, setSuccess] = useState('');
@@ -27,12 +29,34 @@ export default function AdminPanelScreen({ user, onBack, theme, toggleTheme }) {
     }
   };
 
+  const fetchReports = async () => {
+    try {
+      const res = await fetch('/api/admin/reports');
+      if (res.ok) {
+        const data = await res.json();
+        if (data && data.reports) {
+          setReports(data.reports);
+        }
+      }
+    } catch (err) {
+      console.error('Failed to load bug reports silently', err);
+    }
+  };
+
+  // Initial fetch on mount & poll every 5 seconds for bug reports auto-updating!
   useEffect(() => {
     fetchUsers();
+    fetchReports();
+
+    const interval = setInterval(() => {
+      fetchReports();
+    }, 5000);
+
+    return () => clearInterval(interval);
   }, []);
 
   const handleDeleteUser = async (targetUserId, targetUsername) => {
-    if (!confirm(`Are you absolutely sure you want to delete user @${targetUsername}? This will delete all their months and expenses permanently.`)) {
+    if (!confirm(`Are you absolutely sure you want to delete user @${targetUsername}? This will delete all their months, expenses, and reports permanently.`)) {
       return;
     }
 
@@ -69,6 +93,24 @@ export default function AdminPanelScreen({ user, onBack, theme, toggleTheme }) {
     }
   };
 
+  const getCategoryColor = (cat) => {
+    switch (cat) {
+      case 'UI/UX': return 'var(--color-food)';
+      case 'Calculation': return 'var(--color-utilities)';
+      case 'Loading': return 'var(--color-shopping)';
+      default: return 'var(--color-others)';
+    }
+  };
+
+  const getCategoryEmoji = (cat) => {
+    switch (cat) {
+      case 'UI/UX': return '🎨';
+      case 'Calculation': return '🔢';
+      case 'Loading': return '⌛';
+      default: return '💡';
+    }
+  };
+
   const formatDate = (dateStr) => {
     if (!dateStr) return 'N/A';
     const date = new Date(dateStr);
@@ -88,7 +130,7 @@ export default function AdminPanelScreen({ user, onBack, theme, toggleTheme }) {
         display: 'flex',
         justifyContent: 'space-between',
         alignItems: 'center',
-        marginBottom: '24px',
+        marginBottom: '20px',
         width: '100%'
       }}>
         <div style={{ display: 'flex', alignItems: 'center', gap: '12px' }}>
@@ -136,6 +178,63 @@ export default function AdminPanelScreen({ user, onBack, theme, toggleTheme }) {
         </button>
       </div>
 
+      {/* Sliding Sub-tab Switcher (Neumorphic Inset) */}
+      <div className="nm-inset-sm" style={{
+        display: 'flex',
+        padding: '5px',
+        borderRadius: '16px',
+        marginBottom: '20px'
+      }}>
+        <button
+          onClick={() => { setActiveTab('users'); setError(''); setSuccess(''); }}
+          style={{
+            flex: 1,
+            padding: '8px',
+            border: 'none',
+            background: activeTab === 'users' ? 'var(--bg-color)' : 'transparent',
+            boxShadow: activeTab === 'users' ? 'var(--nm-shadow-outset-sm)' : 'none',
+            borderRadius: '11px',
+            fontSize: '0.85rem',
+            fontWeight: 700,
+            color: activeTab === 'users' ? 'var(--text-primary)' : 'var(--text-secondary)',
+            cursor: 'pointer',
+            transition: 'var(--transition-smooth)'
+          }}
+        >
+          👥 User Accounts ({users.length})
+        </button>
+        <button
+          onClick={() => { setActiveTab('reports'); setError(''); setSuccess(''); }}
+          style={{
+            flex: 1,
+            padding: '8px',
+            border: 'none',
+            background: activeTab === 'reports' ? 'var(--bg-color)' : 'transparent',
+            boxShadow: activeTab === 'reports' ? 'var(--nm-shadow-outset-sm)' : 'none',
+            borderRadius: '11px',
+            fontSize: '0.85rem',
+            fontWeight: 700,
+            color: activeTab === 'reports' ? 'var(--text-primary)' : 'var(--text-secondary)',
+            cursor: 'pointer',
+            transition: 'var(--transition-smooth)',
+            display: 'flex',
+            justifyContent: 'center',
+            alignItems: 'center',
+            gap: '6px'
+          }}
+        >
+          🐞 Bug Reports ({reports.length})
+          <span style={{
+            display: 'inline-block',
+            width: '8px',
+            height: '8px',
+            borderRadius: '50%',
+            backgroundColor: 'var(--color-danger)',
+            animation: 'pulse 1.5s infinite'
+          }} title="Auto-updating Active Poll" />
+        </button>
+      </div>
+
       {/* Info Boxes */}
       {error && (
         <div className="error-box animate-fade-in" style={{
@@ -169,110 +268,169 @@ export default function AdminPanelScreen({ user, onBack, theme, toggleTheme }) {
         </div>
       )}
 
-      {/* Main Users List Container */}
-      <div style={{ marginBottom: '14px' }}>
-        <h3 style={{ fontSize: '1.05rem', fontWeight: 800, color: 'var(--text-primary)' }}>
-          Registered Accounts ({users.length})
-        </h3>
-      </div>
-
+      {/* TAB CONTENT */}
       <div style={{
         flex: 1,
         overflowY: 'auto',
-        padding: '6px 4px',
+        padding: '6px 2px',
         display: 'flex',
         flexDirection: 'column',
         gap: '20px',
-        maxHeight: 'calc(100% - 120px)'
+        maxHeight: 'calc(100% - 130px)'
       }}>
-        {loading ? (
-          Array.from({ length: 4 }).map((_, idx) => (
-            <div key={idx} className="nm-outset" style={{ height: '110px', opacity: 0.5, animation: 'pulse 1.5s infinite' }} />
-          ))
-        ) : users.length === 0 ? (
-          <div style={{ textAlign: 'center', padding: '40px 10px', color: 'var(--text-secondary)', fontSize: '0.9rem' }}>
-            No registered users found.
-          </div>
+        {activeTab === 'users' ? (
+          // USER ACCOUNTS TAB
+          loading ? (
+            Array.from({ length: 4 }).map((_, idx) => (
+              <div key={idx} className="nm-outset" style={{ height: '110px', opacity: 0.5, animation: 'pulse 1.5s infinite' }} />
+            ))
+          ) : users.length === 0 ? (
+            <div style={{ textAlign: 'center', padding: '40px 10px', color: 'var(--text-secondary)', fontSize: '0.9rem' }}>
+              No registered users found.
+            </div>
+          ) : (
+            users.map((u) => (
+              <div
+                key={u.id}
+                className="nm-outset animate-scale-up"
+                style={{
+                  padding: '16px',
+                  display: 'flex',
+                  justifyContent: 'space-between',
+                  alignItems: 'center',
+                  gap: '12px',
+                  border: u.id === user.id ? '1px dashed var(--color-primary)' : '1px solid rgba(255,255,255,0.4)'
+                }}
+              >
+                <div style={{ flex: 1, minWidth: 0 }}>
+                  <div style={{ display: 'flex', alignItems: 'center', gap: '8px', flexWrap: 'wrap' }}>
+                    <h4 style={{
+                      fontSize: '0.95rem',
+                      fontWeight: 750,
+                      color: 'var(--text-primary)',
+                      textOverflow: 'ellipsis',
+                      overflow: 'hidden',
+                      whiteSpace: 'nowrap',
+                      maxWidth: '140px'
+                    }} title={u.username}>
+                      @{u.username}
+                    </h4>
+                    <span style={{
+                      backgroundColor: getRoleBadgeColor(u.role),
+                      color: '#fff',
+                      fontSize: '0.62rem',
+                      fontWeight: 800,
+                      padding: '2px 8px',
+                      borderRadius: '8px',
+                      letterSpacing: '0.5px'
+                    }}>
+                      {u.role || 'GUEST'}
+                    </span>
+                  </div>
+
+                  <div style={{ display: 'flex', flexDirection: 'column', gap: '3px', marginTop: '10px' }}>
+                    <p style={{ fontSize: '0.68rem', color: 'var(--text-muted)', fontWeight: 500 }}>
+                      📅 Registered: {formatDate(u.createdAt)}
+                    </p>
+                    {u.role && (
+                      <p style={{ fontSize: '0.68rem', color: 'var(--text-secondary)', fontWeight: 500 }}>
+                        ⚡ Activated: {formatDate(u.subscriptionActivatedAt)}
+                      </p>
+                    )}
+                    {u.roleExpiry && (
+                      <p style={{ fontSize: '0.68rem', color: 'var(--text-danger)', fontWeight: 600 }}>
+                        ⏳ Expires: {formatDate(u.roleExpiry)}
+                      </p>
+                    )}
+                  </div>
+                </div>
+
+                {/* Action Button */}
+                {u.id !== user.id ? (
+                  <button
+                    onClick={() => handleDeleteUser(u.id, u.username)}
+                    className="nm-button"
+                    style={{
+                      padding: '8px 12px',
+                      fontSize: '0.72rem',
+                      color: 'var(--color-danger)',
+                      fontWeight: 700,
+                      borderRadius: '10px',
+                      flexShrink: 0
+                    }}
+                  >
+                    Delete
+                  </button>
+                ) : (
+                  <span style={{ fontSize: '0.7rem', fontWeight: 600, color: 'var(--text-muted)', flexShrink: 0, paddingRight: '8px' }}>
+                    (You)
+                  </span>
+                )}
+              </div>
+            ))
+          )
         ) : (
-          users.map((u) => (
-            <div
-              key={u.id}
-              className="nm-outset animate-scale-up"
-              style={{
-                padding: '16px',
-                display: 'flex',
-                justifyContent: 'space-between',
-                alignItems: 'center',
-                gap: '12px',
-                border: u.id === user.id ? '1px dashed var(--color-primary)' : '1px solid rgba(255,255,255,0.4)'
-              }}
-            >
-              <div style={{ flex: 1, minWidth: 0 }}>
-                <div style={{ display: 'flex', alignItems: 'center', gap: '8px', flexWrap: 'wrap' }}>
-                  <h4 style={{
-                    fontSize: '0.95rem',
-                    fontWeight: 750,
-                    color: 'var(--text-primary)',
-                    textOverflow: 'ellipsis',
-                    overflow: 'hidden',
-                    whiteSpace: 'nowrap',
-                    maxWidth: '140px'
-                  }} title={u.username}>
-                    @{u.username}
-                  </h4>
+          // BUG REPORTS TAB (AUTO-UPDATING)
+          reports.length === 0 ? (
+            <div style={{ textAlign: 'center', padding: '40px 10px', color: 'var(--text-secondary)', fontSize: '0.9rem' }} className="animate-fade-in">
+              ✨ No bug reports logged in the system. Everything is pristine!
+            </div>
+          ) : (
+            reports.map((rep) => (
+              <div
+                key={rep.id}
+                className="nm-outset animate-scale-up"
+                style={{
+                  padding: '18px 16px',
+                  display: 'flex',
+                  flexDirection: 'column',
+                  gap: '12px',
+                  backgroundColor: 'var(--bg-color)',
+                  borderLeft: `4px solid ${getCategoryColor(rep.category)}`
+                }}
+              >
+                {/* Header: Emoji + Title */}
+                <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'start', gap: '8px' }}>
+                  <div style={{ display: 'flex', alignItems: 'center', gap: '8px' }}>
+                    <span style={{ fontSize: '1.25rem' }}>{getCategoryEmoji(rep.category)}</span>
+                    <h4 style={{ fontSize: '0.95rem', fontWeight: 800, color: 'var(--text-primary)', lineHeight: '1.2' }}>
+                      {rep.title}
+                    </h4>
+                  </div>
                   <span style={{
-                    backgroundColor: getRoleBadgeColor(u.role),
-                    color: '#fff',
+                    backgroundColor: 'rgba(0,0,0,0.05)',
+                    color: 'var(--text-secondary)',
                     fontSize: '0.62rem',
-                    fontWeight: 800,
+                    fontWeight: 700,
                     padding: '2px 8px',
-                    borderRadius: '8px',
-                    letterSpacing: '0.5px'
+                    borderRadius: '8px'
                   }}>
-                    {u.role || 'GUEST'}
+                    {rep.category}
                   </span>
                 </div>
 
-                <div style={{ display: 'flex', flexDirection: 'column', gap: '3px', marginTop: '10px' }}>
-                  <p style={{ fontSize: '0.68rem', color: 'var(--text-muted)', fontWeight: 500 }}>
-                    📅 Registered: {formatDate(u.createdAt)}
-                  </p>
-                  {u.role && (
-                    <p style={{ fontSize: '0.68rem', color: 'var(--text-secondary)', fontWeight: 500 }}>
-                      ⚡ Activated: {formatDate(u.subscriptionActivatedAt)}
-                    </p>
-                  )}
-                  {u.roleExpiry && (
-                    <p style={{ fontSize: '0.68rem', color: 'var(--text-danger)', fontWeight: 600 }}>
-                      ⏳ Expires: {formatDate(u.roleExpiry)}
-                    </p>
-                  )}
+                {/* Submitter & Date */}
+                <div style={{ display: 'flex', justifyContent: 'space-between', fontSize: '0.68rem', color: 'var(--text-muted)', fontWeight: 500 }}>
+                  <span>Reporter: <b>@{rep.username}</b></span>
+                  <span>{formatDate(rep.createdAt)}</span>
+                </div>
+
+                {/* Description Box */}
+                <div className="nm-inset-sm" style={{
+                  padding: '10px 12px',
+                  fontSize: '0.78rem',
+                  color: 'var(--text-secondary)',
+                  lineHeight: '1.4',
+                  borderRadius: '10px',
+                  whiteSpace: 'pre-wrap',
+                  backgroundColor: 'var(--bg-color)',
+                  boxShadow: 'var(--nm-shadow-inset-sm)'
+                }}>
+                  {rep.description}
                 </div>
               </div>
-
-              {/* Action Button */}
-              {u.id !== user.id ? (
-                <button
-                  onClick={() => handleDeleteUser(u.id, u.username)}
-                  className="nm-button"
-                  style={{
-                    padding: '8px 12px',
-                    fontSize: '0.72rem',
-                    color: 'var(--color-danger)',
-                    fontWeight: 700,
-                    borderRadius: '10px',
-                    flexShrink: 0
-                  }}
-                >
-                  Delete
-                </button>
-              ) : (
-                <span style={{ fontSize: '0.7rem', fontWeight: 600, color: 'var(--text-muted)', flexShrink: 0, paddingRight: '8px' }}>
-                  (You)
-                </span>
-              )}
-            </div>
-          ))
+            ))
+          )
         )}
       </div>
     </div>
