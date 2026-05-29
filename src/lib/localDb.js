@@ -3,7 +3,11 @@ import path from 'path';
 import crypto from 'crypto';
 import { Pool } from 'pg';
 
-const DB_PATH = path.join(process.cwd(), 'data', 'database.json');
+const IS_SERVERLESS = !!(process.env.VERCEL || process.env.NETLIFY || process.env.AWS_LAMBDA_FUNCTION_NAME || process.env.NOW_BUILDER);
+const DEFAULT_DB_PATH = path.join(process.cwd(), 'data', 'database.json');
+const SERVERLESS_DB_PATH = '/tmp/database.json';
+
+const DB_PATH = IS_SERVERLESS ? SERVERLESS_DB_PATH : DEFAULT_DB_PATH;
 
 // Initialize Remote Supabase PostgreSQL Pool
 const pool = new Pool({
@@ -24,14 +28,27 @@ const pool = new Pool({
 function initDb() {
   const dir = path.dirname(DB_PATH);
   if (!fs.existsSync(dir)) {
-    fs.mkdirSync(dir, { recursive: true });
+    try {
+      fs.mkdirSync(dir, { recursive: true });
+    } catch (err) {
+      console.error('Failed to create DB directory:', err);
+    }
   }
   if (!fs.existsSync(DB_PATH)) {
-    fs.writeFileSync(
-      DB_PATH,
-      JSON.stringify({ months: [], expenses: [] }, null, 2),
-      'utf8'
-    );
+    try {
+      if (IS_SERVERLESS && fs.existsSync(DEFAULT_DB_PATH)) {
+        const initialData = fs.readFileSync(DEFAULT_DB_PATH, 'utf8');
+        fs.writeFileSync(DB_PATH, initialData, 'utf8');
+      } else {
+        fs.writeFileSync(
+          DB_PATH,
+          JSON.stringify({ months: [], expenses: [] }, null, 2),
+          'utf8'
+        );
+      }
+    } catch (err) {
+      console.error('Failed to initialize DB file:', err);
+    }
   }
 }
 
