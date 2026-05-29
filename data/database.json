@@ -26,6 +26,24 @@
       "role": "Admin",
       "subscriptionActivatedAt": "2026-05-29T16:13:57.924Z",
       "roleExpiry": null
+    },
+    {
+      "id": "6a3727de-b52a-4239-9f90-a76529b69432",
+      "username": "ruyam",
+      "passwordHash": "a665a45920422f9d417e4867efdc4fb8a04a1f3fff1fa07e998e86f7f7a27ae3",
+      "createdAt": "2026-05-29T16:09:37.830Z",
+      "role": "Tester",
+      "subscriptionActivatedAt": "2026-05-29T16:09:50.216Z",
+      "roleExpiry": null
+    },
+    {
+      "id": "85353d03-d675-4125-9906-88a85d75cc82",
+      "username": "architasingha123",
+      "passwordHash": "8d969eef6ecad3c29a3a629280e686cf0c3f5d5a86aff3ca12020c923adc6c92",
+      "createdAt": "2026-05-29T16:11:20.632Z",
+      "role": "Tester",
+      "subscriptionActivatedAt": "2026-05-29T16:11:25.466Z",
+      "roleExpiry": null
     }
   ],
   "months": [
@@ -76,6 +94,30 @@
       "userId": "6bc66a1a-369e-4112-a323-10be81fe21f4",
       "name": "APR 26",
       "createdAt": "2026-05-29T16:23:55.726Z"
+    },
+    {
+      "id": "50977c13-d526-41e0-9e78-34911b3dbf4c",
+      "userId": "6a3727de-b52a-4239-9f90-a76529b69432",
+      "name": "MAY 26",
+      "createdAt": "2026-05-29T16:09:37.838Z"
+    },
+    {
+      "id": "35836a37-b5ed-4479-a703-72bbaee9763c",
+      "userId": "6a3727de-b52a-4239-9f90-a76529b69432",
+      "name": "APR 26",
+      "createdAt": "2026-05-29T16:09:37.846Z"
+    },
+    {
+      "id": "87601b53-a33f-4db0-91b0-3371f14c5fa2",
+      "userId": "85353d03-d675-4125-9906-88a85d75cc82",
+      "name": "MAY 26",
+      "createdAt": "2026-05-29T16:11:20.641Z"
+    },
+    {
+      "id": "3976d407-47e0-4f08-825b-58a7b77fc849",
+      "userId": "85353d03-d675-4125-9906-88a85d75cc82",
+      "name": "APR 26",
+      "createdAt": "2026-05-29T16:11:20.649Z"
     }
   ],
   "expenses": [

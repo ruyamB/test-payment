@@ -2,12 +2,15 @@ const { Client } = require('pg');
 
 async function setup() {
   const client = new Client({
-    user: 'postgres',
-    host: 'db.udzrohaozuodsdkbpohd.supabase.co',
-    database: 'postgres',
-    password: 'zDy%3V@ekPbVC#*',
-    port: 5432,
-    ssl: {
+    connectionString: process.env.DATABASE_URL,
+    ...(process.env.DATABASE_URL ? {} : {
+      user: process.env.DB_USER || 'postgres',
+      host: process.env.DB_HOST || 'db.udzrohaozuodsdkbpohd.supabase.co',
+      database: process.env.DB_DATABASE || 'postgres',
+      password: process.env.DB_PASSWORD || 'zDy%3V@ekPbVC#*',
+      port: parseInt(process.env.DB_PORT || '5432', 10),
+    }),
+    ssl: process.env.DB_SSL === 'false' ? false : {
       rejectUnauthorized: false
     }
   });
