@@ -5,6 +5,12 @@
       "username": "chakrabortyarijit2005@gmail.com",
       "passwordHash": "03ac674216f3e15c761ee1a5e255f067953623c8b388b4459e13f978d7c846f4",
       "createdAt": "2026-05-28T18:50:57.970Z"
+    },
+    {
+      "id": "3f7143a6-426d-4ae1-a633-07c7fd11145c",
+      "username": "ruyam",
+      "passwordHash": "03ac674216f3e15c761ee1a5e255f067953623c8b388b4459e13f978d7c846f4",
+      "createdAt": "2026-05-29T08:44:25.406Z"
     }
   ],
   "months": [
@@ -25,6 +31,24 @@
       "userId": "249b1bfd-e822-4b96-ba4d-0fce5f8be990",
       "name": "MAY",
       "createdAt": "2026-05-28T18:51:16.370Z"
+    },
+    {
+      "id": "40872fec-f7fd-4acd-a626-9cfd6e88afec",
+      "userId": "3f7143a6-426d-4ae1-a633-07c7fd11145c",
+      "name": "MAY 26",
+      "createdAt": "2026-05-29T08:44:25.407Z"
+    },
+    {
+      "id": "e2f002eb-016c-4740-a7fc-9e246a30843d",
+      "userId": "3f7143a6-426d-4ae1-a633-07c7fd11145c",
+      "name": "APR 26",
+      "createdAt": "2026-05-29T08:44:25.407Z"
+    },
+    {
+      "id": "3c852653-525b-45c9-bc85-ddf73b16ca36",
+      "userId": "3f7143a6-426d-4ae1-a633-07c7fd11145c",
+      "name": "COLLEGE INVI",
+      "createdAt": "2026-05-29T09:16:00.654Z"
     }
   ],
   "expenses": [
@@ -57,6 +81,72 @@
       "description": "Phone",
       "date": "2026-05-28T19:12:23.205Z",
       "createdAt": "2026-05-28T19:12:23.206Z"
+    },
+    {
+      "id": "61b89649-17ff-4a98-ac34-d5507294a21a",
+      "userId": "3f7143a6-426d-4ae1-a633-07c7fd11145c",
+      "monthId": "40872fec-f7fd-4acd-a626-9cfd6e88afec",
+      "amount": 250,
+      "category": "Others",
+      "description": "Donated +",
+      "type": "income",
+      "date": "2026-05-29T09:14:11.410Z",
+      "createdAt": "2026-05-29T09:14:11.411Z"
+    },
+    {
+      "id": "aac7be08-338e-4b7b-ba72-7b149bc9a80a",
+      "userId": "3f7143a6-426d-4ae1-a633-07c7fd11145c",
+      "monthId": "40872fec-f7fd-4acd-a626-9cfd6e88afec",
+      "amount": 542,
+      "category": "Health",
+      "description": "Gym",
+      "type": "expense",
+      "date": "2026-05-29T09:14:41.157Z",
+      "createdAt": "2026-05-29T09:14:41.157Z"
+    },
+    {
+      "id": "73663f73-63f1-49a4-bb93-bc7decb0acb5",
+      "userId": "3f7143a6-426d-4ae1-a633-07c7fd11145c",
+      "monthId": "40872fec-f7fd-4acd-a626-9cfd6e88afec",
+      "amount": 2500,
+      "category": "Others",
+      "description": "Baba gifted me",
+      "type": "income",
+      "date": "2026-05-29T09:15:09.020Z",
+      "createdAt": "2026-05-29T09:15:09.020Z"
+    },
+    {
+      "id": "911afc9f-1893-46e3-b1d2-eeeff69dfce2",
+      "userId": "3f7143a6-426d-4ae1-a633-07c7fd11145c",
+      "monthId": "3c852653-525b-45c9-bc85-ddf73b16ca36",
+      "amount": 200,
+      "category": "Others",
+      "description": "Costumes",
+      "type": "expense",
+      "date": "2026-05-29T09:16:49.426Z",
+      "createdAt": "2026-05-29T09:16:49.426Z"
+    },
+    {
+      "id": "627aea42-1326-4c22-8023-c4cde7ac32e9",
+      "userId": "3f7143a6-426d-4ae1-a633-07c7fd11145c",
+      "monthId": "3c852653-525b-45c9-bc85-ddf73b16ca36",
+      "amount": 700,
+      "category": "Shopping",
+      "description": "Shopping",
+      "type": "expense",
+      "date": "2026-05-29T09:17:04.571Z",
+      "createdAt": "2026-05-29T09:17:04.571Z"
+    },
+    {
+      "id": "d5078d2c-61c2-4719-8ba3-5414ebcff124",
+      "userId": "3f7143a6-426d-4ae1-a633-07c7fd11145c",
+      "monthId": "3c852653-525b-45c9-bc85-ddf73b16ca36",
+      "amount": 100,
+      "category": "Shopping",
+      "description": "Shopping",
+      "type": "expense",
+      "date": "2026-05-29T09:17:17.978Z",
+      "createdAt": "2026-05-29T09:17:17.979Z"
     }
   ]
 }

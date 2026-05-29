@@ -3,12 +3,32 @@ export function parseExpense(text) {
     return {
       amount: 0,
       category: 'Others',
-      description: 'Expense'
+      description: 'Expense',
+      type: 'expense'
     };
   }
 
   const cleanedText = text.trim();
   const lowerText = cleanedText.toLowerCase();
+
+  // Detect income/cash-in via "+" prefix (e.g. "+500", "+ ₹1500", "+salary 5000")
+  const incomeRegex = /^\+\s*/;
+  const hasPlusPrefix = incomeRegex.test(cleanedText);
+  // Strip the leading "+" so the rest of the parser works normally
+  const textForParsing = hasPlusPrefix ? cleanedText.replace(incomeRegex, '') : cleanedText;
+  const lowerTextForParsing = textForParsing.toLowerCase();
+
+  // Also detect income via keywords (e.g. "gave 500", "donated 1000")
+  // BUT if preceded by "i" (e.g. "i gave", "i donated"), it's cash OUT (expense)
+  const incomeKeywords = ['gave', 'return', 'gifted', 'donated'];
+  const hasIncomeKeyword = incomeKeywords.some(kw => {
+    const kwRegex = new RegExp(`\\b${kw}\\b`, 'i');
+    if (!kwRegex.test(lowerTextForParsing)) return false;
+    // Check if preceded by "i " — that makes it an expense
+    const selfRegex = new RegExp(`\\bi\\s+${kw}\\b`, 'i');
+    return !selfRegex.test(lowerTextForParsing);
+  });
+  const isIncome = hasPlusPrefix || hasIncomeKeyword;
 
   // 1. EXTRACT AMOUNT
   let amount = 0;
@@ -21,8 +41,8 @@ export function parseExpense(text) {
   // Regex 3: Just any number (e.g. "lunch 50", "rent 1500")
   const genericNumberRegex = /(\d+(?:\.\d+)?)/g;
 
-  let prefixMatch = cleanedText.match(prefixRegex);
-  let suffixMatch = cleanedText.match(suffixRegex);
+  let prefixMatch = textForParsing.match(prefixRegex);
+  let suffixMatch = textForParsing.match(suffixRegex);
 
   if (prefixMatch) {
     amount = parseFloat(prefixMatch[1]);
@@ -35,17 +55,17 @@ export function parseExpense(text) {
     // We want to avoid choosing dates or years (like 2026, 26, 2024).
     const allNumbers = [];
     let match;
-    while ((match = genericNumberRegex.exec(cleanedText)) !== null) {
+    while ((match = genericNumberRegex.exec(textForParsing)) !== null) {
       const val = parseFloat(match[1]);
       const index = match.index;
-      
+
       // Heuristic: check if this number is likely a year (e.g., 2020-2030)
       const isLikelyYear = val >= 2020 && val <= 2035;
-      
+
       // Heuristic: check if preceded by month keywords (e.g., "may 26", "jun 15")
-      const contextBefore = lowerText.substring(Math.max(0, index - 10), index);
+      const contextBefore = lowerTextForParsing.substring(Math.max(0, index - 10), index);
       const isLikelyDate = /jan|feb|mar|apr|may|jun|jul|aug|sep|oct|nov|dec/i.test(contextBefore) && val <= 31;
-      
+
       if (!isLikelyYear && !isLikelyDate) {
         allNumbers.push({ val, text: match[1] });
       }
@@ -65,6 +85,7 @@ export function parseExpense(text) {
     Shopping: ['clothes', 'clothing', 'shirt', 't-shirt', 'dress', 'shoes', 'sneaker', 'sneakers', 'shopping', 'bought', 'amazon', 'ebay', 'flipkart', 'gift', 'bag', 'watch', 'jeans', 'jacket', 'gadget', 'phone', 'laptop'],
     Transportation: ['uber', 'ola', 'cab', 'taxi', 'ride', 'bus', 'train', 'flight', 'ticket', 'travel', 'fuel', 'petrol', 'diesel', 'metro', 'toll', 'parking', 'commute'],
     Entertainment: ['movie', 'cinema', 'netflix', 'spotify', 'show', 'concert', 'game', 'gaming', 'party', 'club', 'beer', 'bar', 'pub', 'drinks', 'subscription', 'lounge', 'theatre', 'fun'],
+    Person: ['Friend', 'Company', 'Boss', 'Cousin'],
     Health: ['doctor', 'medicine', 'hospital', 'dentist', 'gym', 'workout', 'health', 'fitness', 'yoga', 'pharmacy', 'clinic', 'medical', 'pills']
   };
 
@@ -75,7 +96,7 @@ export function parseExpense(text) {
     for (const keyword of keywords) {
       // Match keywords as whole words or clear substrings
       const regex = new RegExp(`\\b${keyword}\\b`, 'i');
-      if (regex.test(lowerText)) {
+      if (regex.test(lowerTextForParsing)) {
         category = catName;
         categoryKeyword = keyword;
         break;
@@ -89,8 +110,8 @@ export function parseExpense(text) {
   // - the matched amount text
   // - currency helper words: dollars, bucks, rupees, rs, inr, cents
   // - noise action words: spent, paid, bought, for, on, at, to, my, a, an, the, in, of, spent, buy, purchase
-  let description = cleanedText;
-  
+  let description = textForParsing;
+
   if (matchedAmountText) {
     description = description.replace(matchedAmountText, '');
   }
@@ -123,12 +144,15 @@ export function parseExpense(text) {
     description = description.charAt(0).toUpperCase() + description.slice(1);
   } else {
     // Fallback description if everything got parsed out
-    description = category !== 'Others' ? `${category} Expense` : 'Unspecified Expense';
+    description = category !== 'Others'
+      ? `${category} ${isIncome ? 'Income' : 'Expense'}`
+      : `Unspecified ${isIncome ? 'Income' : 'Expense'}`;
   }
 
   return {
     amount,
     category,
-    description
+    description,
+    type: isIncome ? 'income' : 'expense'
   };
 }

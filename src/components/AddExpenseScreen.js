@@ -25,11 +25,12 @@ const categoryColors = {
 
 export default function AddExpenseScreen({ month, onBack, onEntryAdded }) {
   const [rawText, setRawText] = useState('');
-  const [parsed, setParsed] = useState({ amount: 0, category: 'Others', description: 'Expense' });
+  const [parsed, setParsed] = useState({ amount: 0, category: 'Others', description: 'Expense', type: 'expense' });
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState('');
   const [success, setSuccess] = useState(false);
-  
+  const [showOops, setShowOops] = useState(false);
+
   const textareaRef = useRef(null);
 
   // 1. LIVE CLIENT-SIDE PARSING
@@ -45,10 +46,11 @@ export default function AddExpenseScreen({ month, onBack, onEntryAdded }) {
     }
 
     if (parsed.amount <= 0) {
-      setError('NLP failed to detect an amount. Please write a number or amount.');
+      setShowOops(true);
       return;
     }
 
+    // For income, also allow saving
     setLoading(true);
     setError('');
 
@@ -115,7 +117,7 @@ export default function AddExpenseScreen({ month, onBack, onEntryAdded }) {
       gap: '20px',
       position: 'relative'
     }}>
-      
+
       {/* Top Navigation */}
       <div style={{
         display: 'flex',
@@ -131,7 +133,7 @@ export default function AddExpenseScreen({ month, onBack, onEntryAdded }) {
           ←
         </button>
         <h3 style={{ fontSize: '1rem', fontWeight: 800, color: 'var(--text-primary)' }}>
-          Note Expense
+          {parsed.type === 'income' ? 'Note Income' : 'Note Expense'}
         </h3>
         <div style={{ width: '40px' }} />
       </div>
@@ -216,7 +218,7 @@ export default function AddExpenseScreen({ month, onBack, onEntryAdded }) {
         }}>
           Live NLP Parsing Engine:
         </span>
-        
+
         <div style={{
           display: 'flex',
           gap: '12px',
@@ -241,7 +243,29 @@ export default function AddExpenseScreen({ month, onBack, onEntryAdded }) {
               color: parsed.amount > 0 ? 'var(--text-primary)' : 'var(--text-muted)',
               marginTop: '4px'
             }}>
-              💸 ₹{parsed.amount.toFixed(2)}
+              💸 {parsed.type === 'income' ? '+' : ''}₹{parsed.amount.toFixed(2)}
+            </span>
+          </div>
+
+          {/* TYPE CARD */}
+          <div className="nm-inset-sm" style={{
+            flex: '0 0 70px',
+            padding: '10px',
+            borderRadius: '16px',
+            display: 'flex',
+            flexDirection: 'column',
+            alignItems: 'center',
+            border: `1.5px solid ${parsed.type === 'income' ? 'var(--color-success, #27ae60)' : 'var(--color-danger, #e74c3c)'}`,
+            transition: 'var(--transition-bounce)'
+          }}>
+            <span style={{ fontSize: '0.65rem', fontWeight: 700, color: 'var(--text-muted)' }}>TYPE</span>
+            <span style={{
+              fontSize: '0.8rem',
+              fontWeight: 800,
+              color: parsed.type === 'income' ? 'var(--color-success, #27ae60)' : 'var(--color-danger, #e74c3c)',
+              marginTop: '4px'
+            }}>
+              {parsed.type === 'income' ? '📈 In' : '📉 Out'}
             </span>
           </div>
 
@@ -409,7 +433,7 @@ export default function AddExpenseScreen({ month, onBack, onEntryAdded }) {
           backgroundColor: 'var(--bg-color)'
         }}
       >
-        {loading ? 'Adding Entry...' : success ? '🎉 ENTRY ADDED!' : 'LOG EXPENSE'}
+        {loading ? 'Adding Entry...' : success ? '🎉 ENTRY ADDED!' : parsed.type === 'income' ? '💰 LOG INCOME' : 'LOG EXPENSE'}
       </button>
 
       {/* Satisfying overlay on success */}
@@ -449,6 +473,61 @@ export default function AddExpenseScreen({ month, onBack, onEntryAdded }) {
           <p style={{ fontSize: '0.85rem', color: 'var(--text-secondary)' }}>
             Your expense was successfully parsed and saved.
           </p>
+        </div>
+      )}
+
+      {/* Oops overlay */}
+      {showOops && (
+        <div style={{
+          position: 'absolute',
+          top: 0,
+          left: 0,
+          right: 0,
+          bottom: 0,
+          backgroundColor: 'rgba(237, 242, 247, 0.6)',
+          backdropFilter: 'blur(4px)',
+          display: 'flex',
+          justifyContent: 'center',
+          alignItems: 'center',
+          zIndex: 100,
+          borderRadius: '40px'
+        }} className="animate-fade-in">
+          <div className="nm-outset" style={{
+            position: 'relative',
+            width: '80%',
+            maxWidth: '300px',
+            padding: '24px',
+            borderRadius: '24px',
+            backgroundColor: 'var(--bg-color)',
+            display: 'flex',
+            flexDirection: 'column',
+            alignItems: 'center',
+            gap: '12px'
+          }}>
+            <button
+              onClick={() => setShowOops(false)}
+              style={{
+                position: 'absolute',
+                top: '12px',
+                right: '12px',
+                background: 'none',
+                border: 'none',
+                fontSize: '1.2rem',
+                color: 'var(--text-muted)',
+                cursor: 'pointer',
+                fontWeight: 'bold'
+              }}
+            >
+              ×
+            </button>
+            <div style={{ fontSize: '2.5rem' }}>⚠️</div>
+            <h2 style={{ fontSize: '1.2rem', fontWeight: 800, color: 'var(--text-primary)', margin: 0 }}>
+              Oops
+            </h2>
+            <p style={{ fontSize: '0.85rem', color: 'var(--text-secondary)', textAlign: 'center', margin: 0 }}>
+              NLP failed to detect an amount. Please write a number or amount.
+            </p>
+          </div>
         </div>
       )}
     </div>
