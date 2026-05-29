@@ -19,7 +19,7 @@ export async function GET() {
   }
   
   try {
-    const months = LocalDB.months.getMonths(userId);
+    const months = await LocalDB.months.getMonths(userId);
     return NextResponse.json({ months });
   } catch (err) {
     return NextResponse.json({ error: err.message }, { status: 500 });
@@ -48,7 +48,7 @@ export async function POST(request) {
       return NextResponse.json({ error: 'Month name is required' }, { status: 400 });
     }
     
-    const month = LocalDB.months.createMonth(userId, name);
+    const month = await LocalDB.months.createMonth(userId, name);
     return NextResponse.json({ success: true, month });
   } catch (err) {
     return NextResponse.json({ error: err.message }, { status: 500 });

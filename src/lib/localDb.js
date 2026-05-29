@@ -115,8 +115,8 @@ export const LocalDB = {
       const m1Name = `${monthsList[currentMonthIndex]} ${currentYearShort}`;
       const m2Name = `${monthsList[(currentMonthIndex - 1 + 12) % 12]} ${currentYearShort}`;
       
-      LocalDB.months.createMonth(newUser.id, m1Name);
-      LocalDB.months.createMonth(newUser.id, m2Name);
+      await LocalDB.months.createMonth(newUser.id, m1Name);
+      await LocalDB.months.createMonth(newUser.id, m2Name);
       
       return { 
         id: newUser.id, 
@@ -150,10 +150,7 @@ export const LocalDB = {
           await pool.query('DELETE FROM reports WHERE user_id = $1', [user.id]);
           
           // Clean up their months & expenses locally
-          const db = readDb();
-          db.months = db.months.filter(m => m.userId !== user.id);
-          db.expenses = db.expenses.filter(e => e.userId !== user.id);
-          writeDb(db);
+          await pool.query('DELETE FROM months WHERE user_id = $1', [user.id]);
           
           throw new Error('Your temporary test account has expired and been deleted.');
         }
@@ -181,10 +178,7 @@ export const LocalDB = {
           await pool.query('DELETE FROM users WHERE id = $1', [userId]);
           await pool.query('DELETE FROM reports WHERE user_id = $1', [userId]);
           
-          const db = readDb();
-          db.months = db.months.filter(m => m.userId !== userId);
-          db.expenses = db.expenses.filter(e => e.userId !== userId);
-          writeDb(db);
+          await pool.query('DELETE FROM months WHERE user_id = $1', [userId]);
           return null;
         }
       }
@@ -259,43 +253,41 @@ export const LocalDB = {
       await pool.query('DELETE FROM reports WHERE user_id = $1', [userId]);
       
       // Delete local month/expense files (local preservation)
-      const db = readDb();
-      db.months = db.months.filter(m => m.userId !== userId);
-      db.expenses = db.expenses.filter(e => e.userId !== userId);
-      writeDb(db);
+      await pool.query('DELETE FROM months WHERE user_id = $1', [userId]);
       
       return { success: true };
     }
   },
   
   months: {
-    getMonths: (userId) => {
-      const db = readDb();
-      // Filter months created by user
-      const userMonths = db.months.filter(m => m.userId === userId);
-      
-      // Enhance with summary details: total spent & entry count
-      return userMonths.map(m => {
-        const monthExpenses = db.expenses.filter(e => e.userId === userId && e.monthId === m.id);
-        const totalSpent = monthExpenses
-          .filter(e => e.type !== 'In')
-          .reduce((sum, e) => sum + e.amount, 0);
-        return {
-          ...m,
-          totalSpent,
-          entryCount: monthExpenses.length
-        };
-      });
+    getMonths: async (userId) => {
+      const res = await pool.query(`
+        SELECT 
+          m.id,
+          m.user_id as "userId",
+          m.name,
+          m.created_at as "createdAt",
+          COALESCE(SUM(CASE WHEN e.type <> 'In' THEN e.amount ELSE 0 END), 0)::float as "totalSpent",
+          COUNT(e.id)::int as "entryCount"
+        FROM months m
+        LEFT JOIN expenses e ON e.month_id = m.id AND e.user_id = $1
+        WHERE m.user_id = $1
+        GROUP BY m.id, m.user_id, m.name, m.created_at
+        ORDER BY m.created_at DESC
+      `, [userId]);
+      return res.rows;
     },
     
-    createMonth: (userId, name) => {
-      const db = readDb();
+    createMonth: async (userId, name) => {
       const cleanedName = name.trim().toUpperCase();
       
       // Check if month already exists for this user
-      const existing = db.months.find(m => m.userId === userId && m.name === cleanedName);
-      if (existing) {
-        return existing;
+      const existing = await pool.query(
+        'SELECT id, user_id as "userId", name, created_at as "createdAt" FROM months WHERE user_id = $1 AND UPPER(name) = $2',
+        [userId, cleanedName]
+      );
+      if (existing.rows.length > 0) {
+        return existing.rows[0];
       }
       
       const newMonth = {
@@ -305,31 +297,37 @@ export const LocalDB = {
         createdAt: new Date().toISOString()
       };
       
-      db.months.push(newMonth);
-      writeDb(db);
+      await pool.query(
+        'INSERT INTO months (id, user_id, name, created_at) VALUES ($1, $2, $3, $4)',
+        [newMonth.id, newMonth.userId, newMonth.name, newMonth.createdAt]
+      );
       return newMonth;
     }
   },
   
   expenses: {
-    getExpenses: (userId, monthId) => {
-      const db = readDb();
+    getExpenses: async (userId, monthId) => {
       if (!monthId) {
-        return db.expenses
-          .filter(e => e.userId === userId)
-          .sort((a, b) => new Date(b.date).getTime() - new Date(a.date).getTime());
+        const res = await pool.query(
+          'SELECT id, user_id as "userId", month_id as "monthId", amount::float, category, description, date, type, created_at as "createdAt" FROM expenses WHERE user_id = $1 ORDER BY date DESC',
+          [userId]
+        );
+        return res.rows;
       }
-      return db.expenses
-        .filter(e => e.userId === userId && e.monthId === monthId)
-        .sort((a, b) => new Date(b.date).getTime() - new Date(a.date).getTime()); // sort newest first
+      const res = await pool.query(
+        'SELECT id, user_id as "userId", month_id as "monthId", amount::float, category, description, date, type, created_at as "createdAt" FROM expenses WHERE user_id = $1 AND month_id = $2 ORDER BY date DESC',
+        [userId, monthId]
+      );
+      return res.rows;
     },
     
-    addExpense: (userId, monthId, { amount, category, description, date, type }) => {
-      const db = readDb();
-      
+    addExpense: async (userId, monthId, { amount, category, description, date, type }) => {
       // Verify month exists and belongs to user
-      const month = db.months.find(m => m.id === monthId && m.userId === userId);
-      if (!month) {
+      const monthRes = await pool.query(
+        'SELECT id FROM months WHERE id = $1 AND user_id = $2',
+        [monthId, userId]
+      );
+      if (monthRes.rows.length === 0) {
         throw new Error('Month folder not found');
       }
       
@@ -345,22 +343,33 @@ export const LocalDB = {
         createdAt: new Date().toISOString()
       };
       
-      db.expenses.push(newExpense);
-      writeDb(db);
+      await pool.query(
+        'INSERT INTO expenses (id, user_id, month_id, amount, category, description, date, type, created_at) VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9)',
+        [
+          newExpense.id,
+          newExpense.userId,
+          newExpense.monthId,
+          newExpense.amount,
+          newExpense.category,
+          newExpense.description,
+          newExpense.date,
+          newExpense.type,
+          newExpense.createdAt
+        ]
+      );
       return newExpense;
     },
     
-    deleteExpense: (userId, expenseId) => {
-      const db = readDb();
-      const initialLength = db.expenses.length;
+    deleteExpense: async (userId, expenseId) => {
+      const res = await pool.query(
+        'DELETE FROM expenses WHERE id = $1 AND user_id = $2',
+        [expenseId, userId]
+      );
       
-      db.expenses = db.expenses.filter(e => !(e.id === expenseId && e.userId === userId));
-      
-      if (db.expenses.length === initialLength) {
+      if (res.rowCount === 0) {
         throw new Error('Expense not found or unauthorized');
       }
       
-      writeDb(db);
       return { success: true };
     }
   },

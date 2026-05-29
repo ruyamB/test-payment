@@ -23,7 +23,7 @@ export async function GET(request) {
   const monthId = searchParams.get('monthId');
   
   try {
-    const expenses = LocalDB.expenses.getExpenses(userId, monthId);
+    const expenses = await LocalDB.expenses.getExpenses(userId, monthId);
     return NextResponse.json({ expenses });
   } catch (err) {
     return NextResponse.json({ error: err.message }, { status: 500 });
@@ -88,7 +88,7 @@ export async function POST(request) {
       finalDate = new Date(date + "T12:00:00+05:30").toISOString();
     }
 
-    const expense = LocalDB.expenses.addExpense(userId, monthId, {
+    const expense = await LocalDB.expenses.addExpense(userId, monthId, {
       amount,
       category,
       description,
@@ -126,7 +126,7 @@ export async function DELETE(request) {
   }
   
   try {
-    LocalDB.expenses.deleteExpense(userId, expenseId);
+    await LocalDB.expenses.deleteExpense(userId, expenseId);
     return NextResponse.json({ success: true });
   } catch (err) {
     return NextResponse.json({ error: err.message }, { status: 400 });
