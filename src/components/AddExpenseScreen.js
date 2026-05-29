@@ -32,63 +32,6 @@ export default function AddExpenseScreen({ month, onBack, onEntryAdded, theme, t
   
   const textareaRef = useRef(null);
 
-  const [isListening, setIsListening] = useState(false);
-  const recognitionRef = useRef(null);
-
-  useEffect(() => {
-    const SpeechRecognition = typeof window !== 'undefined' && (window.SpeechRecognition || window.webkitSpeechRecognition);
-    if (!SpeechRecognition) return;
-
-    const recognition = new SpeechRecognition();
-    recognition.continuous = false;
-    recognition.interimResults = false;
-    recognition.lang = 'en-IN'; // perfectly calibrated for Indian English and rupees!
-
-    recognition.onstart = () => {
-      setIsListening(true);
-      setError('');
-    };
-
-    recognition.onresult = (event) => {
-      const transcript = event.results[0][0].transcript;
-      setRawText(prev => {
-        const needsSpace = prev.length > 0 && !prev.endsWith(' ');
-        return prev + (needsSpace ? ' ' : '') + transcript;
-      });
-    };
-
-    recognition.onerror = (event) => {
-      console.error('Speech recognition error', event.error);
-      if (event.error !== 'no-speech') {
-        setError(`Speech error: ${event.error}`);
-      }
-      setIsListening(false);
-    };
-
-    recognition.onend = () => {
-      setIsListening(false);
-    };
-
-    recognitionRef.current = recognition;
-  }, []);
-
-  const toggleListening = () => {
-    if (!recognitionRef.current) {
-      setError('Voice recognition is not supported in this browser.');
-      return;
-    }
-
-    if (isListening) {
-      recognitionRef.current.stop();
-    } else {
-      try {
-        recognitionRef.current.start();
-      } catch (err) {
-        console.error('Failed to start recognition', err);
-      }
-    }
-  };
-
   // Helper to format date into YYYY-MM-DD string in Asia/Kolkata timezone (IST)
   const getISTDateString = (dateObj) => {
     const d = dateObj || new Date();
@@ -318,62 +261,24 @@ export default function AddExpenseScreen({ month, onBack, onEntryAdded, theme, t
             </button>
           )}
 
-          {isListening && (
-            <div style={{
-              position: 'absolute',
-              top: '12px',
-              left: '18px',
-              right: '18px',
-              bottom: '12px',
-              backgroundColor: 'var(--bg-color)',
-              borderRadius: '16px',
-              display: 'flex',
-              justifyContent: 'center',
-              alignItems: 'center',
-              gap: '10px',
-              zIndex: 15,
-              fontWeight: 700,
-              fontSize: '0.85rem',
-              color: '#3F51B5',
-              boxShadow: 'var(--nm-shadow-inset-sm)'
-            }} className="animate-fade-in">
-              <span style={{ animation: 'pulse 1.2s infinite', fontSize: '1.2rem' }}>🎙️</span>
-              <span>Listening to your voice... Speak now!</span>
-            </div>
-          )}
-
-          {/* Interactive Neumorphic Speech mic button */}
-          <button
-            onClick={toggleListening}
-            className={`nm-button ${isListening ? 'nm-inset' : 'nm-outset-sm'}`}
-            style={{
-              position: 'absolute',
-              bottom: '12px',
-              right: '16px',
-              width: '36px',
-              height: '36px',
-              borderRadius: '50%',
-              display: 'flex',
-              justifyContent: 'center',
-              alignItems: 'center',
-              backgroundColor: 'var(--bg-color)',
-              border: isListening ? '1.5px solid var(--color-danger)' : '1px solid rgba(162, 48, 237, 0.2)',
-              boxShadow: isListening ? '0 0 10px rgba(238, 82, 83, 0.4)' : 'var(--nm-shadow-outset-sm)',
-              zIndex: 20,
-              cursor: 'pointer',
-              outline: 'none',
-              padding: 0
-            }}
-            type="button"
-            title={isListening ? 'Stop Listening' : 'Add expense using voice!'}
-          >
-            <span style={{
-              fontSize: '1rem',
-              animation: isListening ? 'pulse 1.2s infinite' : 'none'
-            }}>
-              {isListening ? '🛑' : '🎙️'}
-            </span>
-          </button>
+          {/* Glowing Green Robot/AI Indicator */}
+          <div className="nm-outset-sm" style={{
+            position: 'absolute',
+            bottom: '12px',
+            right: '16px',
+            width: '28px',
+            height: '28px',
+            borderRadius: '50%',
+            display: 'flex',
+            justifyContent: 'center',
+            alignItems: 'center',
+            backgroundColor: 'var(--bg-color)',
+            border: '1px solid rgba(16, 172, 132, 0.3)',
+            boxShadow: '0 0 8px rgba(16, 172, 132, 0.2)',
+            zIndex: 10
+          }}>
+            <span style={{ fontSize: '0.85rem' }}>🤖</span>
+          </div>
         </div>
 
         {/* Sleek inline Date Selector capsule */}
