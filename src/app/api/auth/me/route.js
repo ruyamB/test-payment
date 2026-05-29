@@ -1,9 +1,6 @@
 import { NextResponse } from 'next/server';
 import { cookies } from 'next/headers';
-import fs from 'fs';
-import path from 'path';
-
-const DB_PATH = path.join(process.cwd(), 'data', 'database.json');
+import { LocalDB } from '@/lib/localDb';
 
 export async function GET() {
   const cookieStore = await cookies();
@@ -14,14 +11,11 @@ export async function GET() {
   }
   
   try {
-    if (!fs.existsSync(DB_PATH)) {
-      return NextResponse.json({ authenticated: false }, { status: 200 });
-    }
-    
-    const db = JSON.parse(fs.readFileSync(DB_PATH, 'utf8'));
-    const user = db.users.find(u => u.id === userId);
+    const user = LocalDB.users.getById(userId);
     
     if (!user) {
+      // Cookie exists but user was not found or expired and was deleted! Clear session cookie.
+      cookieStore.delete('userId');
       return NextResponse.json({ authenticated: false }, { status: 200 });
     }
     
@@ -29,10 +23,14 @@ export async function GET() {
       authenticated: true,
       user: {
         id: user.id,
-        username: user.username
+        username: user.username,
+        role: user.role,
+        subscriptionActivatedAt: user.subscriptionActivatedAt,
+        roleExpiry: user.roleExpiry
       }
     });
   } catch (err) {
+    cookieStore.delete('userId');
     return NextResponse.json({ authenticated: false }, { status: 200 });
   }
 }

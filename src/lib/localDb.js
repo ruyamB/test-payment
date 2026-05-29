@@ -61,7 +61,10 @@ export const LocalDB = {
         id: crypto.randomUUID(),
         username: username.trim(),
         passwordHash: hashPassword(password),
-        createdAt: new Date().toISOString()
+        createdAt: new Date().toISOString(),
+        role: null,
+        subscriptionActivatedAt: null,
+        roleExpiry: null
       };
       
       db.users.push(newUser);
@@ -78,7 +81,13 @@ export const LocalDB = {
       LocalDB.months.createMonth(newUser.id, m1Name);
       LocalDB.months.createMonth(newUser.id, m2Name);
       
-      return { id: newUser.id, username: newUser.username };
+      return { 
+        id: newUser.id, 
+        username: newUser.username,
+        role: null,
+        subscriptionActivatedAt: null,
+        roleExpiry: null
+      };
     },
     
     login: (username, password) => {
@@ -95,7 +104,118 @@ export const LocalDB = {
         throw new Error('Invalid username or password');
       }
       
-      return { id: user.id, username: user.username };
+      // Check for Temp role expiration here too!
+      if (user.role === 'Temp' && user.subscriptionActivatedAt) {
+        const elapsed = Date.now() - new Date(user.subscriptionActivatedAt).getTime();
+        if (elapsed > 24 * 60 * 60 * 1000) {
+          // Expired! Delete user & return error
+          db.users = db.users.filter(u => u.id !== user.id);
+          db.months = db.months.filter(m => m.userId !== user.id);
+          db.expenses = db.expenses.filter(e => e.userId !== user.id);
+          writeDb(db);
+          throw new Error('Your temporary test account has expired and been deleted.');
+        }
+      }
+      
+      return { 
+        id: user.id, 
+        username: user.username,
+        role: user.role || null,
+        subscriptionActivatedAt: user.subscriptionActivatedAt || null,
+        roleExpiry: user.roleExpiry || null
+      };
+    },
+
+    getById: (userId) => {
+      const db = readDb();
+      const user = db.users.find(u => u.id === userId);
+      if (!user) return null;
+      
+      // Auto-delete Temp users if expired (24 in-app/real hours)
+      if (user.role === 'Temp' && user.subscriptionActivatedAt) {
+        const elapsed = Date.now() - new Date(user.subscriptionActivatedAt).getTime();
+        if (elapsed > 24 * 60 * 60 * 1000) {
+          db.users = db.users.filter(u => u.id !== userId);
+          db.months = db.months.filter(m => m.userId !== userId);
+          db.expenses = db.expenses.filter(e => e.userId !== userId);
+          writeDb(db);
+          return null;
+        }
+      }
+      
+      // Auto-expire standard roles but don't delete user, just reset role
+      if (user.role && user.roleExpiry) {
+        const elapsed = Date.now() - new Date(user.roleExpiry).getTime();
+        if (elapsed > 0) {
+          user.role = null;
+          user.roleExpiry = null;
+          user.subscriptionActivatedAt = null;
+          writeDb(db);
+        }
+      }
+      
+      return {
+        id: user.id,
+        username: user.username,
+        role: user.role || null,
+        subscriptionActivatedAt: user.subscriptionActivatedAt || null,
+        roleExpiry: user.roleExpiry || null
+      };
+    },
+
+    assignRole: (userId, role) => {
+      const db = readDb();
+      const user = db.users.find(u => u.id === userId);
+      if (!user) throw new Error('User not found');
+      
+      const activatedAt = new Date().toISOString();
+      let expiry = null;
+      
+      if (role === 'FLING') {
+        expiry = new Date(Date.now() + 30 * 24 * 60 * 60 * 1000).toISOString();
+      } else if (role === 'FWB') {
+        expiry = new Date(Date.now() + 90 * 24 * 60 * 60 * 1000).toISOString();
+      } else if (role === 'SNSP') {
+        expiry = new Date(Date.now() + 180 * 24 * 60 * 60 * 1000).toISOString();
+      } else if (role === 'SERIOUS') {
+        expiry = new Date(Date.now() + 365 * 24 * 60 * 60 * 1000).toISOString();
+      } else if (role === 'Temp') {
+        expiry = new Date(Date.now() + 24 * 60 * 60 * 1000).toISOString();
+      }
+      
+      user.role = role;
+      user.subscriptionActivatedAt = activatedAt;
+      user.roleExpiry = expiry;
+      
+      writeDb(db);
+      return {
+        id: user.id,
+        username: user.username,
+        role: user.role,
+        subscriptionActivatedAt: user.subscriptionActivatedAt,
+        roleExpiry: user.roleExpiry
+      };
+    },
+
+    getAllUsers: () => {
+      const db = readDb();
+      return db.users.map(u => ({
+        id: u.id,
+        username: u.username,
+        role: u.role || null,
+        createdAt: u.createdAt,
+        subscriptionActivatedAt: u.subscriptionActivatedAt || null,
+        roleExpiry: u.roleExpiry || null
+      }));
+    },
+
+    deleteUser: (userId) => {
+      const db = readDb();
+      db.users = db.users.filter(u => u.id !== userId);
+      db.months = db.months.filter(m => m.userId !== userId);
+      db.expenses = db.expenses.filter(e => e.userId !== userId);
+      writeDb(db);
+      return { success: true };
     }
   },
   

@@ -6,6 +6,8 @@ import AuthScreen from '@/components/AuthScreen';
 import DashboardScreen from '@/components/DashboardScreen';
 import MonthViewScreen from '@/components/MonthViewScreen';
 import AddExpenseScreen from '@/components/AddExpenseScreen';
+import OnboardingSubscriptionScreen from '@/components/OnboardingSubscriptionScreen';
+import AdminPanelScreen from '@/components/AdminPanelScreen';
 
 export default function Home() {
   const [theme, setTheme] = useState('light');
@@ -98,7 +100,29 @@ export default function Home() {
       return <AuthScreen onAuthSuccess={(loggedInUser) => setUser(loggedInUser)} />;
     }
 
+    if (!user.role) {
+      return (
+        <OnboardingSubscriptionScreen
+          user={user}
+          onSubscribeSuccess={(updatedUser) => {
+            setUser(updatedUser);
+            setActiveScreen('dashboard');
+          }}
+          onLogout={handleLogout}
+        />
+      );
+    }
+
     switch (activeScreen) {
+      case 'admin':
+        return (
+          <AdminPanelScreen
+            user={user}
+            onBack={() => setActiveScreen('dashboard')}
+            theme={theme}
+            toggleTheme={toggleTheme}
+          />
+        );
       case 'dashboard':
         return (
           <DashboardScreen
@@ -110,6 +134,7 @@ export default function Home() {
               setActiveScreen('monthView');
             }}
             onLogout={handleLogout}
+            onAdminClick={() => setActiveScreen('admin')}
           />
         );
       case 'monthView':
@@ -145,6 +170,7 @@ export default function Home() {
               setActiveScreen('monthView');
             }}
             onLogout={handleLogout}
+            onAdminClick={() => setActiveScreen('admin')}
           />
         );
     }

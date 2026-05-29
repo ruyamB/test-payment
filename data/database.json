@@ -4,7 +4,22 @@
       "id": "249b1bfd-e822-4b96-ba4d-0fce5f8be990",
       "username": "chakrabortyarijit2005@gmail.com",
       "passwordHash": "03ac674216f3e15c761ee1a5e255f067953623c8b388b4459e13f978d7c846f4",
-      "createdAt": "2026-05-28T18:50:57.970Z"
+      "createdAt": "2026-05-28T18:50:57.970Z",
+      "role": "Temp",
+      "subscriptionActivatedAt": "2026-05-29T15:52:03.214Z",
+      "roleExpiry": "2026-05-30T15:52:03.214Z"
+    },
+    {
+      "id": "14049f02-eae6-4747-a480-ac242b594b32",
+      "username": "hehe",
+      "passwordHash": "a665a45920422f9d417e4867efdc4fb8a04a1f3fff1fa07e998e86f7f7a27ae3",
+      "createdAt": "2026-05-29T10:44:45.428Z"
+    },
+    {
+      "id": "b62795db-6ed2-480e-a801-f356cc0a2536",
+      "username": "sandip",
+      "passwordHash": "03ac674216f3e15c761ee1a5e255f067953623c8b388b4459e13f978d7c846f4",
+      "createdAt": "2026-05-29T10:46:23.800Z"
     }
   ],
   "months": [
@@ -43,6 +58,30 @@
       "userId": "249b1bfd-e822-4b96-ba4d-0fce5f8be990",
       "name": "JULY 26",
       "createdAt": "2026-05-29T09:10:27.946Z"
+    },
+    {
+      "id": "be794356-87fd-49ad-9fe4-4dccd07e3fea",
+      "userId": "14049f02-eae6-4747-a480-ac242b594b32",
+      "name": "MAY 26",
+      "createdAt": "2026-05-29T10:44:45.430Z"
+    },
+    {
+      "id": "6dbb079b-7cb2-4a94-9e91-422c82094219",
+      "userId": "14049f02-eae6-4747-a480-ac242b594b32",
+      "name": "APR 26",
+      "createdAt": "2026-05-29T10:44:45.432Z"
+    },
+    {
+      "id": "a7d0cfa7-a7e6-47a2-8e03-8cb1fa0d55ae",
+      "userId": "b62795db-6ed2-480e-a801-f356cc0a2536",
+      "name": "MAY 26",
+      "createdAt": "2026-05-29T10:46:23.802Z"
+    },
+    {
+      "id": "3d4f4a08-268b-4c76-9f7f-7ba832cc2b89",
+      "userId": "b62795db-6ed2-480e-a801-f356cc0a2536",
+      "name": "APR 26",
+      "createdAt": "2026-05-29T10:46:23.803Z"
     }
   ],
   "expenses": [
@@ -105,6 +144,39 @@
       "description": "+",
       "date": "2026-05-29T08:52:07.780Z",
       "createdAt": "2026-05-29T08:52:07.780Z"
+    },
+    {
+      "id": "a26cb5d3-faf1-4a3d-bdd5-a5d9111fea03",
+      "userId": "b62795db-6ed2-480e-a801-f356cc0a2536",
+      "monthId": "a7d0cfa7-a7e6-47a2-8e03-8cb1fa0d55ae",
+      "amount": 500,
+      "category": "Entertainment",
+      "description": "Beer",
+      "date": "2026-05-29T06:30:00.000Z",
+      "type": "Out",
+      "createdAt": "2026-05-29T10:46:54.361Z"
+    },
+    {
+      "id": "fbe126a3-b6f0-4a26-a808-94bec98bd43c",
+      "userId": "b62795db-6ed2-480e-a801-f356cc0a2536",
+      "monthId": "a7d0cfa7-a7e6-47a2-8e03-8cb1fa0d55ae",
+      "amount": 100,
+      "category": "Others",
+      "description": "Books",
+      "date": "2026-05-29T06:30:00.000Z",
+      "type": "Out",
+      "createdAt": "2026-05-29T10:47:18.235Z"
+    },
+    {
+      "id": "a0f02e3f-5e9b-439b-9468-2dbad0f5d378",
+      "userId": "b62795db-6ed2-480e-a801-f356cc0a2536",
+      "monthId": "a7d0cfa7-a7e6-47a2-8e03-8cb1fa0d55ae",
+      "amount": 5000,
+      "category": "Shopping",
+      "description": "Dad gift",
+      "date": "2026-05-29T06:30:00.000Z",
+      "type": "In",
+      "createdAt": "2026-05-29T10:47:38.857Z"
     }
   ]
 }

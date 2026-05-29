@@ -2,7 +2,7 @@
 
 import { useState, useEffect } from 'react';
 
-export default function DashboardScreen({ user, onSelectMonth, onLogout, theme, toggleTheme }) {
+export default function DashboardScreen({ user, onSelectMonth, onLogout, theme, toggleTheme, onAdminClick }) {
   const [months, setMonths] = useState([]);
   const [loading, setLoading] = useState(true);
   const [showAddModal, setShowAddModal] = useState(false);
@@ -162,6 +162,22 @@ export default function DashboardScreen({ user, onSelectMonth, onLogout, theme, 
           </h2>
         </div>
         <div style={{ display: 'flex', alignItems: 'center', gap: '12px', flexShrink: 0 }}>
+          {user?.role === 'Admin' && (
+            <button
+              onClick={onAdminClick}
+              className="nm-button"
+              style={{
+                padding: '10px 16px',
+                fontSize: '0.85rem',
+                borderRadius: '12px',
+                color: 'var(--color-primary)',
+                fontWeight: 700,
+                border: '1px solid rgba(63, 81, 181, 0.2)'
+              }}
+            >
+              Admin Panel
+            </button>
+          )}
           <button
             onClick={onLogout}
             className="nm-button"

@@ -10,6 +10,14 @@ export async function GET() {
     return NextResponse.json({ error: 'Unauthorized' }, { status: 401 });
   }
   
+  const user = LocalDB.users.getById(userId);
+  if (!user) {
+    return NextResponse.json({ error: 'Unauthorized' }, { status: 401 });
+  }
+  if (!user.role) {
+    return NextResponse.json({ error: 'Subscription required' }, { status: 403 });
+  }
+  
   try {
     const months = LocalDB.months.getMonths(userId);
     return NextResponse.json({ months });
@@ -24,6 +32,14 @@ export async function POST(request) {
   
   if (!userId) {
     return NextResponse.json({ error: 'Unauthorized' }, { status: 401 });
+  }
+  
+  const user = LocalDB.users.getById(userId);
+  if (!user) {
+    return NextResponse.json({ error: 'Unauthorized' }, { status: 401 });
+  }
+  if (!user.role) {
+    return NextResponse.json({ error: 'Subscription required' }, { status: 403 });
   }
   
   try {
