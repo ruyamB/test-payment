@@ -148,7 +148,7 @@ export const LocalDB = {
         .sort((a, b) => new Date(b.date).getTime() - new Date(a.date).getTime()); // sort newest first
     },
     
-    addExpense: (userId, monthId, { amount, category, description, date }) => {
+    addExpense: (userId, monthId, { amount, category, description, type, date }) => {
       const db = readDb();
       
       // Verify month exists and belongs to user
@@ -164,6 +164,7 @@ export const LocalDB = {
         amount: parseFloat(amount) || 0,
         category: category || 'Others',
         description: description || 'Unspecified Expense',
+        type: type || 'expense',
         date: date || new Date().toISOString(),
         createdAt: new Date().toISOString()
       };

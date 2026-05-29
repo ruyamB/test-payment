@@ -79,12 +79,15 @@ export default function MonthViewScreen({ month, onBack, onAddEntry }) {
     expenses.forEach(e => {
       const cat = e.category || 'Others';
       const amt = e.amount || 0;
-      if (totals[cat] !== undefined) {
-        totals[cat] += amt;
-      } else {
-        totals['Others'] += amt;
+      // Only count expenses (not income) in category breakdown
+      if (e.type !== 'income') {
+        if (totals[cat] !== undefined) {
+          totals[cat] += amt;
+        } else {
+          totals['Others'] += amt;
+        }
+        total += amt;
       }
-      total += amt;
     });
 
     return { categoryTotals: totals, grandTotal: total };
@@ -463,9 +466,9 @@ export default function MonthViewScreen({ month, onBack, onAddEntry }) {
                       <span style={{
                         fontSize: '0.9rem',
                         fontWeight: 800,
-                        color: 'var(--text-primary)'
+                        color: expense.type === 'income' ? 'var(--color-success, #27ae60)' : 'var(--text-primary)'
                       }}>
-                        ₹{expense.amount.toLocaleString('en-IN', { minimumFractionDigits: 2 })}
+                        {expense.type === 'income' ? '+' : ''}₹{expense.amount.toLocaleString('en-IN', { minimumFractionDigits: 2 })}
                       </span>
                       <button
                         onClick={() => handleDeleteExpense(expense.id)}
@@ -630,7 +633,9 @@ export default function MonthViewScreen({ month, onBack, onAddEntry }) {
                     <td>{formattedDate}</td>
                     <td style={{ fontWeight: 600 }}>{expense.description}</td>
                     <td>{expense.category}</td>
-                    <td>₹{expense.amount.toFixed(2)}</td>
+                    <td style={{ color: expense.type === 'income' ? '#27ae60' : 'inherit', fontWeight: expense.type === 'income' ? 700 : 400 }}>
+                      {expense.type === 'income' ? '+' : ''}₹{expense.amount.toFixed(2)}
+                    </td>
                   </tr>
                 );
               })

@@ -44,6 +44,7 @@ export async function POST(request) {
     let amount = 0;
     let category = 'Others';
     let description = 'Expense';
+    let type = 'expense';
     
     if (rawText) {
       // Parse using NLP
@@ -51,6 +52,7 @@ export async function POST(request) {
       amount = parsed.amount;
       category = parsed.category;
       description = parsed.description;
+      type = parsed.type || 'expense';
     }
     
     // Apply manual overrides if present
@@ -68,6 +70,7 @@ export async function POST(request) {
       amount,
       category,
       description,
+      type,
       date: date || new Date().toISOString()
     });
     
